@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -9,18 +9,23 @@ import { setPushConsent } from '../lib/onesignal';
 import { color, hit } from '../lib/theme';
 
 /** Total onboarding screens, including the paywall that ends the flow (read by the panel). */
-export const ONBOARDING_SCREENS = 10;
+export const ONBOARDING_SCREENS = 11;
 export const ONBOARDING_DONE_KEY = '@momentum_onboarding_done';
 const ANSWERS_KEY = '@momentum_onboarding_answers';
 
 type Choice = { key: string; options: string[]; multi?: boolean };
-type Step = { title: string; body: string; choice?: Choice; reminders?: boolean };
+type Step = { title: string; body: string; choice?: Choice; reminders?: boolean; nameInput?: boolean };
 
-// Screens 1-9 live here; screen 10 is the paywall.
+// Screens 1-10 live here; screen 11 is the paywall.
 const STEPS: Step[] = [
   {
     title: 'Welcome to Womentum',
     body: 'Short guided workouts built for women. A timer or rep counter for every move, with form cues. No account needed.',
+  },
+  {
+    title: 'What should we call you?',
+    body: 'Your first name makes your plan feel like yours. Optional, stays on this device.',
+    nameInput: true,
   },
   {
     title: 'What is your main goal?',
@@ -69,6 +74,7 @@ export default function OnboardingScreen() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  const [name, setName] = useState('');
   const step = STEPS[index];
   const picked = step.choice ? answers[step.choice.key] ?? [] : [];
 
@@ -85,7 +91,7 @@ export default function OnboardingScreen() {
     setBusy(true);
     try {
       await AsyncStorage.multiSet([
-        [ANSWERS_KEY, JSON.stringify(answers)],
+        [ANSWERS_KEY, JSON.stringify({ ...answers, name: name.trim() ? [name.trim()] : [] })],
         [ONBOARDING_DONE_KEY, 'yes'],
       ]);
     } catch {}
@@ -116,8 +122,26 @@ export default function OnboardingScreen() {
             <Text style={styles.heroText}>Womentum</Text>
           </LinearGradient>
         ) : null}
-        <Text style={styles.title}>{step.title}</Text>
+        <Text style={styles.title}>
+          {index === STEPS.length - 1 && name.trim() ? `${name.trim()}, your plan is ready` : step.title}
+        </Text>
         <Text style={styles.body}>{step.body}</Text>
+
+        {step.nameInput ? (
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="First name"
+            placeholderTextColor={color.muted}
+            autoCapitalize="words"
+            autoCorrect={false}
+            maxLength={30}
+            returnKeyType="done"
+            accessibilityLabel="First name"
+            testID="onboarding-name"
+          />
+        ) : null}
 
         {step.choice?.options.map((opt) => {
           const on = picked.includes(opt);
@@ -187,6 +211,16 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   optionOn: { borderColor: color.pink, backgroundColor: color.blush },
+  input: {
+    minHeight: hit + 12,
+    borderRadius: 16,
+    backgroundColor: color.card,
+    borderWidth: 2,
+    borderColor: color.pink,
+    paddingHorizontal: 18,
+    fontSize: 18,
+    color: color.ink,
+  },
   optionText: { fontSize: 17, color: color.ink },
   optionTextOn: { fontWeight: '700', color: color.pinkDeep },
   footer: { padding: 20, paddingBottom: 12 },
