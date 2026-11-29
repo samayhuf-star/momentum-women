@@ -20,7 +20,7 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient colors={['#FF6B9D', '#FF8E53']} style={styles.header}>
-        <Text style={styles.logo}>Momentum</Text>
+        <Text style={styles.logo}>Womentum</Text>
         <Text style={styles.tagline}>Women's Workout</Text>
       </LinearGradient>
 

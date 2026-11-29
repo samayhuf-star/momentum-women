@@ -3,8 +3,8 @@
 Purchases use Apple StoreKit 2 through `expo-iap`. Do not add RevenueCat or `react-native-purchases`.
 
 ## Product IDs (App Store Connect)
-- `com.samayvashsht.momentumwomen.monthly` — $2.99/month, 7-day free trial for eligible new subscribers
-- `com.samayvashsht.momentumwomen.yearly` — $19.99/year, 7-day free trial for eligible new subscribers
+- `com.samayvashsht.momentumwomen.monthly` — $5.99/month, 7-day free trial for eligible new subscribers
+- `com.samayvashsht.momentumwomen.yearly` — $29.99/year, 7-day free trial for eligible new subscribers
 - `com.samayvashsht.momentumwomen.lifetime` — $39.99 one-time non-consumable, no trial
 
 ## In the app

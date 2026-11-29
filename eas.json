@@ -15,7 +15,8 @@
       "ios": {
         "image": "auto",
         "distribution": "store"
-      }
+      },
+      "environment": "production"
     }
   },
   "submit": {
