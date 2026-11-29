@@ -19,7 +19,7 @@ type Step = { title: string; body: string; choice?: Choice; reminders?: boolean 
 // Screens 1-9 live here; screen 10 is the paywall.
 const STEPS: Step[] = [
   {
-    title: 'Welcome to Momentum',
+    title: 'Welcome to Womentum',
     body: 'Short guided workouts built for women. A timer or rep counter for every move, with form cues. No account needed.',
   },
   {
@@ -113,7 +113,7 @@ export default function OnboardingScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {index === 0 ? (
           <LinearGradient colors={[color.pink, color.coral]} style={styles.hero}>
-            <Text style={styles.heroText}>Momentum</Text>
+            <Text style={styles.heroText}>Womentum</Text>
           </LinearGradient>
         ) : null}
         <Text style={styles.title}>{step.title}</Text>

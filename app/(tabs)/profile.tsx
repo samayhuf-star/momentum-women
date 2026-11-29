@@ -28,7 +28,7 @@ export default function ProfileScreen() {
       </View>
 
       <Pressable accessibilityRole="button" style={styles.proButton} onPress={() => router.push('/paywall')} testID="open-paywall">
-        <Text style={styles.proText}>{isPro ? 'Momentum Pro is active' : 'Unlock Momentum Pro'}</Text>
+        <Text style={styles.proText}>{isPro ? 'Womentum Pro is active' : 'Unlock Womentum Pro'}</Text>
       </Pressable>
 
       {isPro ? (

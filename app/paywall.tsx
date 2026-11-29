@@ -45,7 +45,7 @@ export default function PaywallScreen() {
     setBusy(false);
     if (result === 'purchased') {
       await refresh();
-      Alert.alert('Unlocked', 'Momentum Pro is now active on this Apple ID.', [
+      Alert.alert('Unlocked', 'Womentum Pro is now active on this Apple ID.', [
         { text: 'OK', onPress: dismiss },
       ]);
     } else if (result === 'cancelled') {
@@ -64,11 +64,11 @@ export default function PaywallScreen() {
     setBusy(false);
     if (ok) {
       await refresh();
-      Alert.alert('Restored', 'Your Momentum Pro purchase is active.', [
+      Alert.alert('Restored', 'Your Womentum Pro purchase is active.', [
         { text: 'OK', onPress: dismiss },
       ]);
     } else {
-      Alert.alert('No purchase found', 'No Momentum Pro purchase was found for this Apple ID.');
+      Alert.alert('No purchase found', 'No Womentum Pro purchase was found for this Apple ID.');
     }
   };
 
@@ -81,7 +81,7 @@ export default function PaywallScreen() {
         <Text style={styles.closeText}>Close</Text>
       </Pressable>
 
-      <Text style={styles.title}>Momentum Pro</Text>
+      <Text style={styles.title}>Womentum Pro</Text>
       <Text style={styles.subtitle}>Unlock every training plan</Text>
 
       {isPro ? <Text style={styles.active}>Pro is already active on this Apple ID.</Text> : null}

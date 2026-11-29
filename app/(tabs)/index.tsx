@@ -40,7 +40,7 @@ export default function TodayScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={isPro ? 'Momentum Pro is active' : 'Momentum Pro'}
+            accessibilityLabel={isPro ? 'Womentum Pro is active' : 'Womentum Pro'}
             style={styles.proPill}
             onPress={() => router.push('/paywall')}
             testID="open-paywall"

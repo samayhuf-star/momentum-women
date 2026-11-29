@@ -69,7 +69,7 @@ export function renewalDisclosure(hasTrial: boolean, store: 'Apple ID' | 'Google
     hasTrial
       ? 'After the free trial, the subscription starts automatically unless you cancel at least 24 hours before the trial ends.'
       : '',
-    `Payment is charged to your ${store} account. Momentum Pro subscriptions renew automatically at the same price each period unless cancelled at least 24 hours before the period ends.`,
+    `Payment is charged to your ${store} account. Womentum Pro subscriptions renew automatically at the same price each period unless cancelled at least 24 hours before the period ends.`,
     'The lifetime option is a one-time purchase and does not renew.',
     `Manage or cancel anytime in your ${store} subscription settings.`,
   ]
