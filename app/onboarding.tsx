@@ -9,14 +9,14 @@ import { setPushConsent } from '../lib/onesignal';
 import { color, hit } from '../lib/theme';
 
 /** Total onboarding screens, including the paywall that ends the flow (read by the panel). */
-export const ONBOARDING_SCREENS = 11;
+export const ONBOARDING_SCREENS = 10;
 export const ONBOARDING_DONE_KEY = '@momentum_onboarding_done';
 const ANSWERS_KEY = '@momentum_onboarding_answers';
 
 type Choice = { key: string; options: string[]; multi?: boolean };
 type Step = { title: string; body: string; choice?: Choice; reminders?: boolean; nameInput?: boolean };
 
-// Screens 1-10 live here; screen 11 is the paywall.
+// Screens 1-9 live here; screen 10 is the paywall.
 const STEPS: Step[] = [
   {
     title: 'Welcome to Womentum',
@@ -59,12 +59,8 @@ const STEPS: Step[] = [
   },
   {
     title: 'Stay on track with reminders',
-    body: 'Get a gentle nudge on your training days. You can change this anytime in Settings.',
+    body: 'Your plan is ready. Get a gentle nudge on your training days. You can change this anytime in Settings.',
     reminders: true,
-  },
-  {
-    title: 'Your plan is ready',
-    body: 'Your first session is waiting on the Today tab. Your streak and progress stay on this device.',
   },
 ];
 
@@ -123,7 +119,7 @@ export default function OnboardingScreen() {
           </LinearGradient>
         ) : null}
         <Text style={styles.title}>
-          {index === STEPS.length - 1 && name.trim() ? `${name.trim()}, your plan is ready` : step.title}
+          {step.reminders && name.trim() ? `${name.trim()}, stay on track with reminders` : step.title}
         </Text>
         <Text style={styles.body}>{step.body}</Text>
 
