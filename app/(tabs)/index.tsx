@@ -7,6 +7,7 @@ import { usePro } from '../../context/ProContext';
 import { exercises, visiblePlans as plans } from '../../data/exercises';
 import WeekStrip from '../../components/WeekStrip';
 import MonthStrip from '../../components/MonthStrip';
+import { suggestedPlanId, useProfile } from '../../lib/profile';
 import { formatSessionLength, planEquipment, planLevel } from '../../lib/sessionMeta';
 import { color, hit, space, type } from '../../lib/theme';
 
@@ -16,7 +17,9 @@ export default function TodayScreen() {
   const router = useRouter();
   const { streak, totalWorkouts, completedDays, loading } = useProgress();
   const { isPro } = usePro();
-  const todayPlan = plans.find((p) => p.id === 'beginner') ?? plans[0];
+  const profile = useProfile();
+  const todayPlan =
+    plans.find((p) => p.id === suggestedPlanId(profile)) ?? plans.find((p) => p.id === 'beginner') ?? plans[0];
   const moves = todayPlan.exerciseIds
     .map((id) => exercises.find((item) => item.id === id))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -35,7 +38,7 @@ export default function TodayScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content} testID="home">
         <View style={styles.header}>
           <View style={styles.headerCopy}>
-            <Text style={styles.greeting}>Welcome back</Text>
+            <Text style={styles.greeting}>{profile.name ? `Welcome back, ${profile.name}` : 'Welcome back'}</Text>
             <Text style={styles.title} accessibilityRole="header">Today</Text>
           </View>
           <Pressable
