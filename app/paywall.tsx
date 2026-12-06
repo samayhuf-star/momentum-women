@@ -15,6 +15,9 @@ import { ctaText, planLine, renewalDisclosure } from '../lib/introOffer';
 import { APPLE_EULA_URL, FREE_FEATURES, PRIVACY_URL, PRO_FEATURES, TERMS_URL } from '../lib/pro';
 import { usePro } from '../context/ProContext';
 
+// Seconds before the close button shows.
+const CLOSE_DELAY_MS = 3000;
+
 export default function PaywallScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
@@ -25,6 +28,12 @@ export default function PaywallScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  // The close X appears after a short pause so the offer can be read first.
+  const [showClose, setShowClose] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setShowClose(true), CLOSE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   const reload = async () => {
     setLoading(true);
@@ -72,17 +81,31 @@ export default function PaywallScreen() {
     }
   };
 
-  const hasTrial = plans.some((p) => p.trialDays && p.trialDays > 0);
-  const canBuy = plans.length > 0 && !busy;
+  // Lifetime is offered only to people who already pay (weekly, monthly or annual),
+  // from Settings. New users see weekly, monthly and annual.
+  const visiblePlans = plans.filter((p) => p.kind !== 'lifetime' || isPro);
+  const hasTrial = visiblePlans.some((p) => p.trialDays && p.trialDays > 0);
+  const canBuy = visiblePlans.length > 0 && !busy;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} testID="paywall">
-      <Pressable accessibilityRole="button" style={styles.close} onPress={dismiss} testID="close-paywall">
-        <Text style={styles.closeText}>Close</Text>
-      </Pressable>
+      <View style={styles.closeRow}>
+        {showClose ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            hitSlop={12}
+            style={styles.close}
+            onPress={dismiss}
+            testID="close-paywall"
+          >
+            <Text style={styles.closeText}>✕</Text>
+          </Pressable>
+        ) : null}
+      </View>
 
       <Text style={styles.title}>Womentum Pro</Text>
-      <Text style={styles.subtitle}>Unlock every training plan</Text>
+      <Text style={styles.subtitle}>{isPro ? 'Change your plan or go Lifetime' : 'Unlock every training plan'}</Text>
 
       {isPro ? <Text style={styles.active}>Pro is already active on this Apple ID.</Text> : null}
 
@@ -96,7 +119,7 @@ export default function PaywallScreen() {
       {loading ? <ActivityIndicator color="#FF6B9D" style={{ marginTop: 24 }} /> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {plans.map((plan) => (
+      {visiblePlans.map((plan) => (
         <Pressable accessibilityRole="button"
           key={plan.id}
           style={[styles.offer, plan.kind === 'yearly' && styles.offerYear]}
@@ -120,7 +143,7 @@ export default function PaywallScreen() {
         <Text style={styles.restore}>Restore purchases</Text>
       </Pressable>
 
-      <Text style={styles.footer}>{renewalDisclosure(hasTrial)}</Text>
+      <Text style={styles.footer}>{renewalDisclosure(hasTrial, 'Apple ID', visiblePlans.some((p) => p.kind === 'lifetime'))}</Text>
       <View style={styles.links}>
         <Text accessibilityRole="link" style={styles.link} onPress={() => Linking.openURL(TERMS_URL)}>Terms</Text>
         <Text style={styles.sep}> · </Text>
@@ -135,8 +158,9 @@ export default function PaywallScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFF5F8' },
   content: { padding: 20, paddingTop: 60, paddingBottom: 40 },
-  close: { alignSelf: 'flex-end', padding: 8 },
-  closeText: { fontSize: 16, color: '#FF6B9D', fontWeight: '600' },
+  closeRow: { height: 32, alignItems: 'flex-end' },
+  close: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.06)', alignItems: 'center', justifyContent: 'center' },
+  closeText: { fontSize: 14, color: '#888', fontWeight: '600' },
   title: { fontSize: 32, fontWeight: '700', textAlign: 'center', marginTop: 8, color: '#1A1A1A' },
   subtitle: { textAlign: 'center', color: '#666', marginTop: 8, marginBottom: 16 },
   active: { textAlign: 'center', color: '#FF6B9D', marginBottom: 12 },

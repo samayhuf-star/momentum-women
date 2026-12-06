@@ -24,7 +24,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'What should we call you?',
-    body: 'Your first name makes your plan feel like yours. Optional, stays on this device.',
+    body: 'Your first name makes your plan feel like yours. It stays on this device.',
     nameInput: true,
   },
   {
@@ -71,6 +71,7 @@ export default function OnboardingScreen() {
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState('');
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const step = STEPS[index];
   const picked = step.choice ? answers[step.choice.key] ?? [] : [];
 
@@ -81,6 +82,21 @@ export default function OnboardingScreen() {
       const next = c.multi ? (cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt]) : [opt];
       return { ...prev, [c.key]: next };
     });
+    setFieldError(null);
+  };
+
+  // Every question must be answered before moving on; show why in red on the field.
+  const validate = (): string | null => {
+    if (step.nameInput) {
+      const n = name.trim();
+      if (!n) return 'Please enter your first name.';
+      if (n.length < 2) return 'Your name needs at least 2 letters.';
+      if (!/^[\p{L}][\p{L} '\-]*$/u.test(n)) return 'Use letters only (no numbers or symbols).';
+    }
+    if (step.choice && picked.length === 0) {
+      return step.choice.multi ? 'Pick at least one option to continue.' : 'Pick one option to continue.';
+    }
+    return null;
   };
 
   const finish = async () => {
@@ -97,13 +113,18 @@ export default function OnboardingScreen() {
 
   const next = async (pushYes?: boolean) => {
     if (busy) return;
+    const problem = validate();
+    if (problem) {
+      setFieldError(problem);
+      return;
+    }
+    setFieldError(null);
     if (step.reminders) await setPushConsent(!!pushYes);
     if (index < STEPS.length - 1) setIndex(index + 1);
     else await finish();
   };
 
-  const canContinue = !step.choice || picked.length > 0;
-
+  
   return (
     <SafeAreaView style={styles.container} testID={`onboarding-${index + 1}`}>
       <View style={styles.progress}>
@@ -125,9 +146,12 @@ export default function OnboardingScreen() {
 
         {step.nameInput ? (
           <TextInput
-            style={styles.input}
+            style={[styles.input, fieldError ? styles.inputError : null]}
             value={name}
-            onChangeText={setName}
+            onChangeText={(t) => {
+              setName(t);
+              setFieldError(null);
+            }}
             placeholder="First name"
             placeholderTextColor={color.muted}
             autoCapitalize="words"
@@ -153,6 +177,12 @@ export default function OnboardingScreen() {
             </Pressable>
           );
         })}
+
+        {fieldError ? (
+          <Text style={styles.fieldError} accessibilityRole="alert" testID="onboarding-error">
+            {fieldError}
+          </Text>
+        ) : null}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -168,8 +198,8 @@ export default function OnboardingScreen() {
         ) : (
           <Pressable
             accessibilityRole="button"
-            style={[styles.cta, !canContinue && styles.ctaOff]}
-            disabled={!canContinue || busy}
+            style={styles.cta}
+            disabled={busy}
             onPress={() => next()}
             testID="onboarding-next"
           >
@@ -207,6 +237,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   optionOn: { borderColor: color.pink, backgroundColor: color.blush },
+  inputError: { borderColor: '#D92D20' },
+  fieldError: { color: '#D92D20', fontSize: 15, fontWeight: '600', marginTop: 10 },
   input: {
     minHeight: hit + 12,
     borderRadius: 16,
@@ -221,7 +253,6 @@ const styles = StyleSheet.create({
   optionTextOn: { fontWeight: '700', color: color.pinkDeep },
   footer: { padding: 20, paddingBottom: 12 },
   cta: { backgroundColor: color.pink, borderRadius: 16, minHeight: hit + 12, alignItems: 'center', justifyContent: 'center' },
-  ctaOff: { opacity: 0.4 },
   ctaText: { color: '#fff', fontSize: 18, fontWeight: '700' },
   skip: { minHeight: hit, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   skipText: { color: color.pinkDeep, fontSize: 16, fontWeight: '600' },

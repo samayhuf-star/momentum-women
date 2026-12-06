@@ -8,6 +8,7 @@ import { exercises, visiblePlans as plans } from '../../data/exercises';
 import WeekStrip from '../../components/WeekStrip';
 import MonthStrip from '../../components/MonthStrip';
 import { suggestedPlanId, useProfile } from '../../lib/profile';
+import { planRequiresPro } from '../../lib/pro';
 import { formatSessionLength, planEquipment, planLevel } from '../../lib/sessionMeta';
 import { color, hit, space, type } from '../../lib/theme';
 
@@ -27,6 +28,11 @@ export default function TodayScreen() {
 
   const startToday = () => {
     if (!todayPlan) return;
+    // Pro plans stay locked for free users: open the paywall instead.
+    if (planRequiresPro(todayPlan.id) && !isPro) {
+      router.push('/paywall');
+      return;
+    }
     router.push({
       pathname: '/workout/[id]',
       params: { id: todayPlan.exerciseIds[0], ids: todayPlan.exerciseIds.join(',') },

@@ -27,9 +27,15 @@ export default function ProfileScreen() {
         <Text style={styles.email}>Progress is saved on this device. There is no account sign-in.</Text>
       </View>
 
-      <Pressable accessibilityRole="button" style={styles.proButton} onPress={() => router.push('/paywall')} testID="open-paywall">
+      <Pressable accessibilityRole="button" style={styles.proButton} onPress={() => (isPro ? undefined : router.push('/paywall'))} disabled={isPro} testID="open-paywall">
         <Text style={styles.proText}>{isPro ? 'Womentum Pro is active' : 'Unlock Womentum Pro'}</Text>
       </Pressable>
+
+      {isPro ? (
+        <Pressable accessibilityRole="button" style={styles.manageButton} onPress={() => router.push('/paywall')} testID="upgrade-plan">
+          <Text style={styles.manageText}>Change plan or get Lifetime</Text>
+        </Pressable>
+      ) : null}
 
       {isPro ? (
         <Pressable accessibilityRole="button" style={styles.manageButton} onPress={manageSubscription} testID="manage-subscription">
