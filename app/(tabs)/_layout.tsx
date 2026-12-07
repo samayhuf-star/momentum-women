@@ -62,6 +62,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Profile',
+          tabBarButtonTestID: 'profile-tab',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color as string} />
           ),
