@@ -1,0 +1,161 @@
+appId: com.samayvashsht.momentumwomen
+env:
+  P: shots
+  PUSH: "no"
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-1"
+    timeout: 60000
+- takeScreenshot: ${P}/01-onboarding-welcome
+- tapOn:
+    id: "onboarding-next"
+- takeScreenshot: ${P}/02-onboarding-name-empty
+- tapOn:
+    id: "onboarding-name"
+- inputText: "Anna"
+- hideKeyboard:
+    optional: true
+- takeScreenshot: ${P}/03-onboarding-name
+- tapOn:
+    id: "onboarding-next"
+- tapOn: "Get stronger"
+- takeScreenshot: ${P}/04-onboarding-goal
+- tapOn:
+    id: "onboarding-next"
+- tapOn: "New to training"
+- tapOn:
+    id: "onboarding-next"
+- tapOn: "At home"
+- tapOn:
+    id: "onboarding-next"
+- tapOn: "20 minutes"
+- tapOn:
+    id: "onboarding-next"
+- tapOn: "3 days"
+- tapOn:
+    id: "onboarding-next"
+- tapOn: "Full body"
+- takeScreenshot: ${P}/05-onboarding-focus
+- tapOn:
+    id: "onboarding-next"
+- takeScreenshot: ${P}/06-onboarding-reminders
+- runFlow:
+    when:
+      true: ${PUSH == "yes"}
+    commands:
+      - tapOn:
+          id: "reminders-yes"
+      - waitForAnimationToEnd
+      - takeScreenshot: ${P}/07-permission-prompt
+      - tapOn:
+          text: "Don.t Allow"
+          optional: true
+      - takeScreenshot: ${P}/08-permission-denied
+- runFlow:
+    when:
+      true: ${PUSH != "yes"}
+    commands:
+      - tapOn:
+          id: "reminders-no"
+- extendedWaitUntil:
+    visible:
+      id: "paywall"
+    timeout: 30000
+- extendedWaitUntil:
+    notVisible:
+      text: "Loading.*"
+    timeout: 15000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: ${P}/10-paywall-top
+- scroll
+- takeScreenshot: ${P}/11-paywall-bottom
+- tapOn:
+    text: "Restore purchases"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: ${P}/12-restore-result
+- tapOn:
+    text: "OK"
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: "close-paywall"
+    direction: UP
+    optional: true
+- tapOn:
+    id: "close-paywall"
+- extendedWaitUntil:
+    visible:
+      id: "home"
+    timeout: 20000
+- takeScreenshot: ${P}/20-today
+- tapOn:
+    id: "start-workout"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/21-today-start
+- tapOn:
+    id: "close-workout"
+    optional: true
+- tapOn:
+    id: "close-paywall"
+    optional: true
+- tapOn:
+    text: "Plans"
+    index: 0
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/22-plans
+- tapOn:
+    text: "Workouts"
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/23-library
+- tapOn:
+    text: "Progress"
+    index: 0
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/24-progress-empty
+- tapOn:
+    text: "Profile"
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/25-profile
+- tapOn:
+    id: "open-paywall"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: ${P}/26-paywall-from-profile
+- tapOn:
+    id: "close-paywall"
+- tapOn:
+    id: "open-credits"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/27-credits
+- back:
+    optional: true
+- tapOn:
+    text: "Back"
+    optional: true
+- tapOn:
+    text: "Profile"
+    optional: true
+- tapOn:
+    text: "Log Out"
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/28-after-logout
+- tapOn:
+    id: "continue-as-guest"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/29-back-as-guest
+- tapOn:
+    text: "Workouts"
+    optional: true
+- waitForAnimationToEnd

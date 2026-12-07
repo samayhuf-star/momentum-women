@@ -1,0 +1,36 @@
+appId: com.samayvashsht.momentumwomen
+env:
+  P: shots
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "home"
+    timeout: 30000
+- tapOn:
+    text: "Workouts"
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,30%"
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/30-library-item
+- tapOn:
+    text: "Start"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/31-workout-player
+- tapOn:
+    text: "Reps"
+    optional: true
+- takeScreenshot: ${P}/32-workout-reps
+- tapOn:
+    id: "close-workout"
+    optional: true
+- tapOn:
+    text: "Today"
+    optional: true
+- tapOn:
+    id: "start-workout"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${P}/33-today-workout

@@ -1,0 +1,184 @@
+# Momentum Women 1.0 (4): simulator QA screenshots + TestFlight archive on free GitHub Mac runners.
+# No EAS cloud build. Never merge this branch to main.
+name: Release 1.0 build 4
+
+on:
+  push:
+    branches:
+      - 'release/1.0-b4'
+  workflow_dispatch:
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+  CI: "1"
+  EXPO_PUBLIC_ONESIGNAL_APP_ID: "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 110
+    env:
+      EXPO_PUBLIC_RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          for x in 26.6 26.5 26.4.1 26.4; do if [ -d /Applications/Xcode_$x.app ]; then sudo xcode-select -s /Applications/Xcode_$x.app; break; fi; done
+          xcodebuild -version
+          xcrun simctl list devicetypes | grep -i iphone
+          xcrun simctl list runtimes
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - run: npm ci --no-audit --no-fund
+      - name: Prebuild
+        run: npx expo prebuild -p ios --non-interactive
+      - name: Build for simulator
+        run: |
+          set -euo pipefail
+          cd ios
+          WS="$(ls -d *.xcworkspace | head -1)"; SCHEME="$(basename "$WS" .xcworkspace)"
+          echo "Scheme $SCHEME"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$GITHUB_WORKSPACE/ios-build" \
+            CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/simbuild.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/simbuild.log" | head -40; tail -60 "$RUNNER_TEMP/simbuild.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/simbuild.log"
+      - name: Walk the app on SE, 6.9-inch and 6.5-inch simulators
+        run: |
+          set -uo pipefail
+          APP="$(find "$GITHUB_WORKSPACE/ios-build/Build/Products" -maxdepth 2 -type d -name '*.app' | head -1)"
+          echo "App: $APP"
+          RT="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys;r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]];print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')"
+          echo "Runtime $RT"
+          mkdir -p out
+          for spec in "pro-max-6.9|iPhone 17 Pro Max,iPhone 16 Pro Max|yes" "pro-max-6.5|iPhone 11 Pro Max,iPhone XS Max|no" "se-small|iPhone SE (3rd generation),iPhone SE (2nd generation),iPhone 16e|no"; do
+            LABEL="${spec%%|*}"; rest="${spec#*|}"; NAMES="${rest%%|*}"; PUSH="${rest##*|}"
+            DT=""
+            IFS=',' read -ra arr <<< "$NAMES"
+            for n in "${arr[@]}"; do
+              DT="$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;d=[x['identifier'] for x in json.load(sys.stdin)['devicetypes'] if x['name']=='$n'];print(d[0] if d else '')")"
+              if [ -n "$DT" ]; then DEVNAME="$n"; break; fi
+            done
+            if [ -z "$DT" ]; then echo "::warning::no device type for $LABEL"; continue; fi
+            UDID="$(xcrun simctl create "mw-$LABEL" "$DT" "$RT")" || { echo "::warning::create failed $LABEL ($DEVNAME)"; continue; }
+            echo "== $LABEL -> $DEVNAME $UDID"
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            xcrun simctl install "$UDID" "$APP"
+            mkdir -p "out/$LABEL"
+            echo "$DEVNAME" > "out/$LABEL/device.txt"
+            ( cd "out/$LABEL" && maestro --device "$UDID" test -e P=. -e PUSH="$PUSH" "$GITHUB_WORKSPACE/.maestro/walkthrough.yaml" > maestro-walkthrough.log 2>&1; echo "walkthrough exit $?" >> maestro-walkthrough.log )
+            ( cd "out/$LABEL" && maestro --device "$UDID" test -e P=. "$GITHUB_WORKSPACE/.maestro/workout.yaml" > maestro-workout.log 2>&1; echo "workout exit $?" >> maestro-workout.log )
+            tail -3 "out/$LABEL/maestro-walkthrough.log" "out/$LABEL/maestro-workout.log"
+            # Fallback captures via deep links, in case a flow step failed
+            mkdir -p "out/$LABEL/deeplink"
+            for route in paywall "(tabs)/plans" "(tabs)/progress"; do
+              xcrun simctl openurl "$UDID" "momentum-women:///$route" || true; sleep 4
+              xcrun simctl io "$UDID" screenshot "out/$LABEL/deeplink/$(echo $route | tr -c 'a-z0-9\n' '_').png" || true
+            done
+            xcrun simctl shutdown "$UDID" || true
+          done
+          find out -name '*.png' | wc -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mw-sim-qa-1.0-b4
+          path: |
+            out
+            ~/.maestro/tests
+          if-no-files-found: warn
+
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 110
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      EXPO_PUBLIC_RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
+      BUILD_NUMBER: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        run: |
+          for n in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID EXPO_PUBLIC_RC_IOS_KEY; do [ -n "${!n}" ] || { echo "::error::missing $n"; exit 1; }; done
+      - name: Select Xcode
+        run: |
+          for x in 26.6 26.5 26.4.1 26.4; do if [ -d /Applications/Xcode_$x.app ]; then sudo xcode-select -s /Applications/Xcode_$x.app; break; fi; done
+          xcodebuild -version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Drop the OneSignal notification extension, keep push entitlement
+        run: |
+          node -e '
+            const fs=require("fs");const a=JSON.parse(fs.readFileSync("app.json","utf8"));
+            a.expo.plugins=a.expo.plugins.filter(p=>!(p==="onesignal-expo-plugin"||(Array.isArray(p)&&p[0]==="onesignal-expo-plugin")));
+            a.expo.ios.entitlements=Object.assign({},a.expo.ios.entitlements,{"aps-environment":"production"});
+            a.expo.ios.infoPlist=Object.assign({},a.expo.ios.infoPlist,{UIBackgroundModes:["remote-notification"]});
+            a.expo.ios.buildNumber=process.env.BUILD_NUMBER;
+            fs.writeFileSync("app.json",JSON.stringify(a,null,2));'
+      - name: Prebuild
+        run: npx expo prebuild -p ios --clean --non-interactive
+      - name: Write ASC key
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+      - name: Archive
+        run: |
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "ios/$SCHEME/Info.plist"
+          xcodebuild archive -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" > "$RUNNER_TEMP/archive.log" 2>&1 || {
+              grep -E "error:|Signing|provisioning" "$RUNNER_TEMP/archive.log" | sort -u | head -n 60; tail -n 60 "$RUNNER_TEMP/archive.log"; exit 1; }
+          tail -n 10 "$RUNNER_TEMP/archive.log"
+      - name: Export and upload to TestFlight
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tail -n 60
+      - name: Save Info.plist and entitlements
+        if: always()
+        run: |
+          mkdir -p meta
+          A="$RUNNER_TEMP/app.xcarchive/Products/Applications"
+          [ -d "$A" ] && for app in "$A"/*.app; do plutil -convert xml1 -o meta/Info.plist "$app/Info.plist"; codesign -d --entitlements :- "$app" > meta/entitlements.plist 2>/dev/null; find "$app" -name 'PrivacyInfo.xcprivacy' > meta/privacy-manifests.txt; done || true
+          git rev-parse HEAD > meta/commit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mw-tf-meta-1.0-b4
+          path: meta
+      - name: Remove key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"
