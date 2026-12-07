@@ -99,6 +99,20 @@ jobs:
               "$GITHUB_WORKSPACE/.maestro/walkthrough.yaml" \
               > "out/$LABEL/maestro-walkthrough.log" 2>&1
             WALK_EXIT=$?
+            # One retry if offerings were still loading on the first attempt.
+            if [ "$WALK_EXIT" -ne 0 ]; then
+              echo "First walk exited $WALK_EXIT; retrying once after 15s"
+              sleep 15
+              rm -rf "$SHOTDIR"
+              mkdir -p "$SHOTDIR"
+              maestro --device "$UDID" test \
+                -e "P=$SHOTDIR" -e "PUSH=$PUSH" \
+                "$GITHUB_WORKSPACE/.maestro/walkthrough.yaml" \
+                > "out/$LABEL/maestro-walkthrough.retry.log" 2>&1
+              WALK_EXIT=$?
+              echo "retry exit $WALK_EXIT" >> "out/$LABEL/maestro-walkthrough.retry.log"
+              cat "out/$LABEL/maestro-walkthrough.retry.log" >> "out/$LABEL/maestro-walkthrough.log"
+            fi
             set -e
             echo "walkthrough exit $WALK_EXIT" >> "out/$LABEL/maestro-walkthrough.log"
             tail -20 "out/$LABEL/maestro-walkthrough.log"

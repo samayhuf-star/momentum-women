@@ -1,7 +1,6 @@
 appId: com.samayvashsht.momentumwomen
 env:
   P: shots
-  PUSH: "no"
 ---
 - launchApp:
     clearState: true
@@ -67,24 +66,26 @@ env:
     visible:
       id: "paywall"
     timeout: 45000
-# Prices must be on screen before we capture. Do not treat this as optional.
+# Wait until offerings have actually loaded (first visible price).
 - extendedWaitUntil:
-    visible: ".*\\$2\\.99.*"
-    timeout: 60000
+    visible: ".*\$2\.99.*"
+    timeout: 120000
 - extendedWaitUntil:
-    visible: ".*\\$5\\.99.*"
+    visible: ".*\$5\.99.*"
     timeout: 15000
 - extendedWaitUntil:
-    visible: ".*\\$29\\.99.*"
+    visible: ".*\$29\.99.*"
     timeout: 15000
-- extendedWaitUntil:
-    visible: ".*\\$39\\.99.*"
-    timeout: 15000
-- extendedWaitUntil:
-    visible: "Weekly"
-    timeout: 10000
 - takeScreenshot: ${P}/10-paywall-top
-- scroll
+# On SE, Lifetime / $39.99 starts below the fold (Weekly/Monthly/Annual fill
+# the first screen). Scroll until $39.99 is on screen, then capture the bottom.
+# Do not assert a bare "Weekly": that title is inside a longer accessibility
+# label, so an exact match fails even when the card is visible (seen on 6.9").
+- scrollUntilVisible:
+    element: ".*\$39\.99.*"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 40
 - takeScreenshot: ${P}/11-paywall-bottom
 - tapOn: "Restore purchases"
 - waitForAnimationToEnd:
