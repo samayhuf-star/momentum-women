@@ -68,13 +68,13 @@ env:
     timeout: 45000
 # Wait until offerings have actually loaded (first visible price).
 - extendedWaitUntil:
-    visible: ".*\$2\.99.*"
+    visible: ".*\\$2\\.99.*"
     timeout: 120000
 - extendedWaitUntil:
-    visible: ".*\$5\.99.*"
+    visible: ".*\\$5\\.99.*"
     timeout: 15000
 - extendedWaitUntil:
-    visible: ".*\$29\.99.*"
+    visible: ".*\\$29\\.99.*"
     timeout: 15000
 - takeScreenshot: ${P}/10-paywall-top
 # On SE, Lifetime / $39.99 starts below the fold (Weekly/Monthly/Annual fill
@@ -82,7 +82,7 @@ env:
 # Do not assert a bare "Weekly": that title is inside a longer accessibility
 # label, so an exact match fails even when the card is visible (seen on 6.9").
 - scrollUntilVisible:
-    element: ".*\$39\.99.*"
+    element: ".*\\$39\\.99.*"
     direction: DOWN
     timeout: 30000
     visibilityPercentage: 40
