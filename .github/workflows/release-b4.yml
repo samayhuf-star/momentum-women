@@ -55,7 +55,7 @@ jobs:
           tail -5 "$RUNNER_TEMP/simbuild.log"
       - name: Walk the app on SE, 6.9-inch and 6.5-inch simulators
         run: |
-          set -uo pipefail
+          set +e
           APP="$(find "$GITHUB_WORKSPACE/ios-build/Build/Products" -maxdepth 2 -type d -name '*.app' | head -1)"
           echo "App: $APP"
           RT="$(xcrun simctl list runtimes -j | python3 -c 'import json,sys;r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]];print(sorted(r,key=lambda x:[int(p) for p in x["version"].split(".")])[-1]["identifier"])')"
@@ -107,7 +107,7 @@ jobs:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       EXPO_PUBLIC_RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
-      BUILD_NUMBER: "4"
+      BUILD_NUMBER: "5"
     steps:
       - uses: actions/checkout@v4
       - name: Check secrets

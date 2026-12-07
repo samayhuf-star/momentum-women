@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { buy, loadPlans, manageSubscription, restore, type Plan } from '../lib/purchases';
 import { ctaText, planLine, renewalDisclosure } from '../lib/introOffer';
 import { APPLE_EULA_URL, FREE_FEATURES, PRIVACY_URL, PRO_FEATURES, TERMS_URL } from '../lib/pro';
@@ -76,10 +77,14 @@ export default function PaywallScreen() {
   const canBuy = plans.length > 0 && !busy;
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content} testID="paywall">
-      <Pressable accessibilityRole="button" style={styles.close} onPress={dismiss} testID="close-paywall">
-        <Text style={styles.closeText}>Close</Text>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+    {/* Close stays pinned below the status bar, visible while the offer scrolls. */}
+    <View style={styles.closeRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} style={styles.close} onPress={dismiss} testID="close-paywall">
+        <Text style={styles.closeText}>✕  Close</Text>
       </Pressable>
+    </View>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} testID="paywall">
 
       <Text style={styles.title}>Womentum Pro</Text>
       <Text style={styles.subtitle}>Unlock every training plan</Text>
@@ -129,12 +134,14 @@ export default function PaywallScreen() {
         <Text accessibilityRole="link" style={styles.link} onPress={() => Linking.openURL(APPLE_EULA_URL)}>Apple EULA</Text>
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFF5F8' },
-  content: { padding: 20, paddingTop: 60, paddingBottom: 40 },
+  content: { padding: 20, paddingTop: 4, paddingBottom: 40 },
+  closeRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 12, paddingTop: 4 },
   close: { alignSelf: 'flex-end', padding: 8 },
   closeText: { fontSize: 16, color: '#FF6B9D', fontWeight: '600' },
   title: { fontSize: 32, fontWeight: '700', textAlign: 'center', marginTop: 8, color: '#1A1A1A' },
