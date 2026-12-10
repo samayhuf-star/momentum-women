@@ -1,19 +1,21 @@
 {
   "cli": {
     "version": ">= 16.0.0",
-    "appVersionSource": "local"
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
       "env": {
+        "EXPO_PUBLIC_RC_IOS_KEY": "appl_DXAdcvZneNQVyFyybHHmNhODMFJ",
         "EXPO_PUBLIC_ONESIGNAL_APP_ID": "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
+        "EXPO_PUBLIC_RC_IOS_KEY": "appl_DXAdcvZneNQVyFyybHHmNhODMFJ",
         "EXPO_PUBLIC_ONESIGNAL_APP_ID": "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
       }
     },
@@ -24,8 +26,10 @@
       },
       "environment": "production",
       "env": {
+        "EXPO_PUBLIC_RC_IOS_KEY": "appl_DXAdcvZneNQVyFyybHHmNhODMFJ",
         "EXPO_PUBLIC_ONESIGNAL_APP_ID": "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
-      }
+      },
+      "autoIncrement": true
     }
   },
   "submit": {

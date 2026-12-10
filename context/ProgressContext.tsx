@@ -1,71 +1,62 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { dayKey } from '../lib/week';
+import { EMPTY, applyCompletion, applySet, type Stored, type JournalEntry, type LastWorkout } from '../lib/progress';
 
-type ProgressContextType = {
-  completedDays: string[];
-  streak: number;
-  totalWorkouts: number;
-  minutes: number;
+export type { JournalEntry, LastWorkout };
+
+type ProgressContextType = Stored & {
   loading: boolean;
-  completeWorkout: (plannedSeconds?: number) => Promise<void>;
+  completeWorkout: (plannedSeconds?: number, detail?: { key: string; moves: number; sets: number }) => Promise<void>;
+  logSet: (exerciseId: string, reps: number, weight: number) => Promise<void>;
+  resetProgress: () => Promise<void>;
 };
 
 const ProgressContext = createContext<ProgressContextType | undefined>(undefined);
-
 const STORAGE_KEY = '@momentum_women_progress';
 
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
-  const [completedDays, setCompletedDays] = useState<string[]>([]);
-  const [streak, setStreak] = useState(0);
-  const [totalWorkouts, setTotalWorkouts] = useState(0);
-  const [minutes, setMinutes] = useState(0);
+  const [state, setState] = useState<Stored>(EMPTY);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    load();
+    (async () => {
+      try {
+        const data = await AsyncStorage.getItem(STORAGE_KEY);
+        if (data) setState({ ...EMPTY, ...JSON.parse(data) });
+      } catch (e) {
+        console.log('Progress load error', e);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
-  const load = async () => {
-    try {
-      const data = await AsyncStorage.getItem(STORAGE_KEY);
-      if (data) {
-        const p = JSON.parse(data);
-        setCompletedDays(p.completedDays || []);
-        setStreak(p.streak || 0);
-        setTotalWorkouts(p.totalWorkouts || 0);
-        setMinutes(p.minutes || 0);
-      }
-    } catch (e) {
-      console.log('Progress load error', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const save = async (next: { completedDays: string[]; streak: number; totalWorkouts: number; minutes: number }) => {
+  // A set can be logged and the workout completed in the same handler, so read the latest state from a ref.
+  const latest = useRef(state);
+  latest.current = state;
+  const commit = async (next: Stored) => {
+    latest.current = next;
+    setState(next);
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   };
 
-  const completeWorkout = async (plannedSeconds = 0) => {
-    const today = new Date().toISOString().split('T')[0];
-    if (completedDays.includes(today)) return;
+  const completeWorkout: ProgressContextType['completeWorkout'] = async (plannedSeconds = 0, detail) => {
+    await commit(applyCompletion(latest.current, dayKey(), plannedSeconds, detail));
+  };
 
-    const nextDays = [...completedDays, today];
-    const nextStreak = streak + 1;
-    const nextTotal = totalWorkouts + 1;
-    const added = plannedSeconds > 0 ? Math.max(1, Math.round(plannedSeconds / 60)) : 0;
-    const nextMinutes = minutes + added;
+  const logSet: ProgressContextType['logSet'] = async (exerciseId, reps, weight) => {
+    await commit(applySet(latest.current, exerciseId, dayKey(), reps, weight));
+  };
 
-    setCompletedDays(nextDays);
-    setStreak(nextStreak);
-    setTotalWorkouts(nextTotal);
-    setMinutes(nextMinutes);
-
-    await save({ completedDays: nextDays, streak: nextStreak, totalWorkouts: nextTotal, minutes: nextMinutes });
+  const resetProgress = async () => {
+    latest.current = EMPTY;
+    setState(EMPTY);
+    await AsyncStorage.removeItem(STORAGE_KEY);
   };
 
   return (
-    <ProgressContext.Provider value={{ completedDays, streak, totalWorkouts, minutes, loading, completeWorkout }}>
+    <ProgressContext.Provider value={{ ...state, loading, completeWorkout, logSet, resetProgress }}>
       {children}
     </ProgressContext.Provider>
   );
@@ -73,8 +64,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
 export function useProgress() {
   const context = useContext(ProgressContext);
-  if (!context) {
-    throw new Error('useProgress must be used within ProgressProvider');
-  }
+  if (!context) throw new Error('useProgress must be used within ProgressProvider');
   return context;
 }

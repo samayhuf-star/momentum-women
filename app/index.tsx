@@ -1,31 +1,21 @@
-import { useEffect, useState } from 'react';
 import { Redirect } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useAuth } from '../context/AuthContext';
 import { View, ActivityIndicator } from 'react-native';
-import { ONBOARDING_DONE_KEY } from './onboarding';
+import { useAuth } from '../context/AuthContext';
+import { usePlan } from '../context/PlanContext';
+import { color } from '../lib/theme';
 
 export default function Index() {
   const { user, loading } = useAuth();
-  const [onboarded, setOnboarded] = useState<boolean | null>(null);
+  const plan = usePlan();
 
-  useEffect(() => {
-    AsyncStorage.getItem(ONBOARDING_DONE_KEY)
-      .then((v) => setOnboarded(v === 'yes'))
-      .catch(() => setOnboarded(false));
-  }, []);
-
-  if (loading || onboarded === null) {
+  if (loading || plan.loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFF5F8' }}>
-        <ActivityIndicator size="large" color="#FF6B9D" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: color.bg }}>
+        <ActivityIndicator size="large" color={color.accent} />
       </View>
     );
   }
-
-  if (!user) {
-    return <Redirect href={onboarded ? '/login' : '/onboarding'} />;
-  }
-
+  if (!user) return <Redirect href="/welcome" />;
+  if (!plan.programmeId || !plan.onboarded) return <Redirect href="/onboarding/intro" />;
   return <Redirect href="/(tabs)" />;
 }

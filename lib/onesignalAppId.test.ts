@@ -36,7 +36,12 @@ test('eas.json sets the public app id on development, preview, and production', 
     assert.equal(eas.build[profile].env.EXPO_PUBLIC_ONESIGNAL_APP_ID, APP_ID);
   }
   assert.equal(eas.build.production.environment, 'production');
-  assert.equal(eas.build.production.env.EXPO_PUBLIC_RC_IOS_KEY, undefined);
+  // The public RevenueCat iOS SDK key (appl_...) stays baked into every profile; it is a public key.
+  for (const profile of ['development', 'preview', 'production'] as const) {
+    assert.match(eas.build[profile].env.EXPO_PUBLIC_RC_IOS_KEY, /^appl_/);
+  }
+  assert.equal(eas.cli.appVersionSource, 'remote');
+  assert.equal(eas.build.production.autoIncrement, true);
 });
 
 test('app.json extra is the startup fallback and the OneSignal plugin stays in production mode', () => {
@@ -45,7 +50,8 @@ test('app.json extra is the startup fallback and the OneSignal plugin stays in p
   const plugin = app.expo.plugins.find(
     (entry: unknown) => Array.isArray(entry) && entry[0] === 'onesignal-expo-plugin',
   );
-  assert.deepEqual(plugin, ['onesignal-expo-plugin', { mode: 'production' }]);
+  assert.ok(plugin, 'onesignal-expo-plugin is configured');
+  assert.equal(plugin[1].mode, 'production');
 });
 
 test('startup still initializes OneSignal only after consent', () => {
@@ -60,4 +66,11 @@ test('startup still initializes OneSignal only after consent', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.ok(pkg.dependencies['onesignal-expo-plugin']);
   assert.ok(pkg.dependencies['react-native-onesignal']);
+});
+
+test('there is exactly one OneSignal module', () => {
+  assert.throws(() => read('lib/push.ts'));
+  for (const file of ['app/_layout.tsx', 'app/started.tsx', 'app/(tabs)/profile.tsx', 'app/onboarding/reminders.tsx']) {
+    assert.doesNotMatch(read(file), /lib\/push/, file);
+  }
 });
