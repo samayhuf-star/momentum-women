@@ -8,6 +8,7 @@ import { useProgress } from '../../context/ProgressContext';
 import { usePro } from '../../context/ProContext';
 import { photos } from '../../lib/photos';
 import { todayFor } from '../../lib/today';
+import { isLocked } from '../../lib/access';
 import { DAY_LONG, DAY_SHORT, dayKey, weekDates } from '../../lib/week';
 import { color, font } from '../../lib/theme';
 
@@ -15,18 +16,28 @@ export default function Home() {
   const router = useRouter();
   const plan = usePlan();
   const progress = useProgress();
-  const { isPro } = usePro();
+  const { isPro, canTrain, loading: proLoading } = usePro();
   const today = todayFor(plan.programmeId, plan.startKey, progress.totalWorkouts, progress.completedSessions);
-  if (!today) return <Redirect href="/onboarding/find" />;
+  if (!today) return <Redirect href={plan.onboarded ? '/onboarding/programmes' : '/onboarding/intro'} />;
 
   const dates = weekDates();
   const todayKey = dayKey();
   const { session } = today;
-  const open = () => session && router.push({ pathname: '/workout/[id]', params: { id: session.key } });
+  // Limited free mode: Pro sessions open the paywall instead of starting (the welcome workout stays free).
+  const locked = !!session && !proLoading && isLocked(session.key, canTrain);
+  const open = () => {
+    if (!session) return;
+    if (locked) {
+      router.push('/paywall');
+      return;
+    }
+    router.push({ pathname: '/workout/[id]', params: { id: session.key } });
+  };
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: color.bg }} testID="home">
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 24 }}>
+        {plan.name ? <Body size={14} testID="home-greeting">Welcome back, {plan.name}</Body> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable accessibilityRole="button" accessibilityLabel={`${today.programme.name}. Change programme`} testID="change-programme" onPress={() => router.push('/onboarding/programmes')} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Heading size={24} upper={false}>{today.programme.name}</Heading>
@@ -77,7 +88,7 @@ export default function Home() {
               <Body size={13}>{session.minutes} min · {session.focus} · {session.equipment}</Body>
               <View style={{ flexDirection: 'row', gap: 12, paddingTop: 6 }}>
                 <SmallButton ghost label="Preview" testID="home-preview" onPress={() => router.push({ pathname: '/workout/overview', params: { id: session.key } })} />
-                <SmallButton label="Start" testID="home-start" onPress={open} />
+                <SmallButton label={locked ? 'Unlock' : 'Start'} testID="home-start" onPress={open} />
               </View>
             </View>
           </View>

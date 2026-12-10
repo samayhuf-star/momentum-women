@@ -7,6 +7,7 @@ import { Body, Heading, IconButton, Photo, PrimaryButton } from '../../component
 import { usePro } from '../../context/ProContext';
 import { findSession } from '../../data/programmes';
 import { photos } from '../../lib/photos';
+import { isLocked } from '../../lib/access';
 import { color, font } from '../../lib/theme';
 
 function Action({ icon, label, onPress, testID }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; testID: string }) {
@@ -43,10 +44,10 @@ export default function WorkoutIntro() {
         <Body muted size={15}>{session.equipment} · {session.minutes} minutes · {session.focus}</Body>
         <View style={{ flexDirection: 'row', paddingTop: 6 }}>
           <Action icon="list-outline" label="Moves" onPress={overview} testID="workout-moves" />
-          <Action icon="share-outline" label="Share" testID="workout-share" onPress={() => Share.share({ message: `I'm doing ${session.title} in Momentum Women.` })} />
+          <Action icon="share-outline" label="Share" testID="workout-share" onPress={() => Share.share({ message: `I'm doing ${session.title} in Womentum.` })} />
         </View>
         <View style={{ flex: 1 }} />
-        <PrimaryButton label="Start workout" testID="workout-start" onPress={() => (canTrain || loading ? router.push({ pathname: '/workout/player', params: { id: session.key } }) : router.push('/paywall'))} />
+        <PrimaryButton label="Start workout" testID="workout-start" onPress={() => (loading || !isLocked(session.key, canTrain) ? router.push({ pathname: '/workout/player', params: { id: session.key } }) : router.push('/paywall'))} />
         <View style={{ height: 8 }} />
       </SafeAreaView>
     </View>

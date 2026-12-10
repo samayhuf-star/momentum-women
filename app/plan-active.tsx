@@ -20,7 +20,7 @@ export default function PlanActive() {
         <View style={{ width: 180, height: 180, borderRadius: 90, backgroundColor: color.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="checkmark" size={96} color={color.onAccent} />
         </View>
-        <Body muted={false} size={17} style={{ textAlign: 'center', maxWidth: 280 }}>Your plan is active. Welcome to Momentum Women.</Body>
+        <Body muted={false} size={17} style={{ textAlign: 'center', maxWidth: 280 }}>Your plan is active. Welcome to Womentum.</Body>
       </View>
       <View style={{ paddingHorizontal: 24, paddingBottom: 12 }}>
         <PrimaryButton label="Continue" testID="plan-active-continue" onPress={go} />

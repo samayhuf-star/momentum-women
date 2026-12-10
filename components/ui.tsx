@@ -89,7 +89,7 @@ export function CheckLine({ children }: { children: React.ReactNode }) {
 }
 
 export function Wordmark() {
-  return <Text style={{ fontFamily: font.head, fontSize: 14, letterSpacing: 2, color: color.accent }}>MOMENTUM WOMEN</Text>;
+  return <Text style={{ fontFamily: font.head, fontSize: 14, letterSpacing: 2, color: color.accent }}>WOMENTUM</Text>;
 }
 
 const s = StyleSheet.create({

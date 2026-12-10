@@ -15,6 +15,11 @@
     "lib/sessionMeta.test.ts",
     "lib/week.test.ts",
     "lib/progress.test.ts",
-    "lib/programmes.test.ts"
+    "lib/programmes.test.ts",
+    "lib/onesignalAppId.test.ts",
+    "lib/onboarding.test.ts",
+    "lib/planState.test.ts",
+    "lib/access.test.ts",
+    "lib/paywallCopy.test.ts"
   ]
 }

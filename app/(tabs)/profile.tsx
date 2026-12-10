@@ -8,7 +8,9 @@ import { usePlan } from '../../context/PlanContext';
 import { useProgress } from '../../context/ProgressContext';
 import { usePro } from '../../context/ProContext';
 import { programmeById } from '../../data/programmes';
-import { askForPush } from '../../lib/push';
+import { DEFAULT_REMINDER_TIME, formatTime, REMINDER_TIMES } from '../../lib/onboarding';
+import { setPushConsent, setReminderTags } from '../../lib/onesignal';
+import { OFFERING_UPGRADE } from '../../lib/paywallCopy';
 import { color, font } from '../../lib/theme';
 
 type Store = typeof import('../../lib/purchases');
@@ -41,6 +43,22 @@ export default function Profile() {
   const progress = useProgress();
   const { isPro, refresh } = usePro();
   const programme = programmeById(plan.programmeId);
+  const displayName = plan.name || user?.name || 'Guest';
+
+  const saveReminder = async (time: string | null) => {
+    const on = time !== null;
+    await plan.setAnswers({ reminders: on, reminderTime: time, remindersAsked: true });
+    await setPushConsent(on);
+    setReminderTags(time, plan.days);
+  };
+
+  // Tap to pick a reminder time (no typing), or turn reminders off.
+  const chooseReminder = () =>
+    Alert.alert('Workout reminders', 'Pick when to get a nudge on your training days.', [
+      ...REMINDER_TIMES.map((t) => ({ text: formatTime(t), onPress: () => saveReminder(t) })),
+      ...(plan.reminders ? [{ text: 'Turn off', style: 'destructive' as const, onPress: () => saveReminder(null) }] : []),
+      { text: 'Cancel', style: 'cancel' as const },
+    ]);
 
   const erase = () =>
     Alert.alert('Delete my data', 'This removes your programme, progress and journal from this device and signs you out. It cannot be undone.', [
@@ -65,8 +83,8 @@ export default function Profile() {
             <Ionicons name="person-outline" size={26} color={color.muted} />
           </View>
           <View style={{ gap: 4 }}>
-            <Heading size={20}>{user?.name ?? 'Guest'}</Heading>
-            <Text style={{ fontFamily: font.body, fontSize: 13, color: color.muted }}>{isPro ? 'Momentum Premium' : 'Not subscribed'}</Text>
+            <Heading size={20}>{displayName}</Heading>
+            <Text style={{ fontFamily: font.body, fontSize: 13, color: color.muted }}>{isPro ? 'Womentum Pro is active' : 'Free plan'}</Text>
           </View>
         </View>
         {!isPro ? (
@@ -80,7 +98,8 @@ export default function Profile() {
         ) : null}
         <View style={{ gap: 8 }}>
           <Row label="My programme" value={programme?.name} testID="profile-programme" onPress={() => router.push('/onboarding/programmes')} />
-          <Row label="Workout reminders" value={plan.reminders ? 'On' : 'Off'} testID="profile-reminders" onPress={async () => { const on = !plan.reminders; await plan.setReminders(on); if (on) await askForPush(); }} />
+          <Row label="Workout reminders" value={plan.reminders ? formatTime(plan.reminderTime ?? DEFAULT_REMINDER_TIME) : 'Off'} testID="profile-reminders" onPress={chooseReminder} />
+          {isPro ? <Row label="Change plan or get Lifetime" testID="profile-upgrade" onPress={() => router.push({ pathname: '/paywall', params: { offering: OFFERING_UPGRADE } })} /> : null}
           {isPro ? <Row label="Manage subscription" testID="profile-manage" onPress={() => store()?.openCustomerCenter()} /> : null}
           <Row label="Restore purchases" testID="profile-restore" onPress={async () => { const ok = await store()?.restore(); await refresh(); Alert.alert(ok ? 'Restored' : 'Nothing to restore', ok ? 'Your subscription is active again.' : 'We could not find an active purchase for this Apple ID.'); }} />
           <Row label="Exercise library" testID="profile-library" onPress={() => router.push('/library')} />

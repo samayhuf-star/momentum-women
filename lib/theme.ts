@@ -8,6 +8,8 @@ export const color = {
   ring: '#8A7480',
   accent: '#BCA6FF',
   onAccent: '#1B0F12',
+  /** Red for field errors, readable on the dark background. */
+  error: '#FF6B6B',
   // Aliases kept for components written against the earlier light theme.
   ink: '#FFF6F2',
   pink: '#BCA6FF',

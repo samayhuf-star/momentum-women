@@ -14,7 +14,7 @@ export default function Plan() {
   const plan = usePlan();
   const { completedSessions } = useProgress();
   const programme = programmeById(plan.programmeId);
-  if (!programme) return <Redirect href="/onboarding/find" />;
+  if (!programme) return <Redirect href="/onboarding/programmes" />;
 
   const week = weekIndex(plan.startKey, WEEKS);
   const today = dayIndex();

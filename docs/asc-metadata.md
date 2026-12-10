@@ -12,8 +12,8 @@
 - Content rights: do not declare third-party exercise GIFs. v1 is planned without the ExerciseGymGifsDB assets.
 - Pricing to create (US), after the app record exists:
   - Free download
-  - Monthly auto-renewable $2.99, 7-day intro offer
-  - Yearly auto-renewable $19.99, 7-day intro offer
+  - Monthly auto-renewable $5.99, 7-day intro offer
+  - Yearly auto-renewable $29.99, 7-day intro offer
   - Lifetime non-consumable $39.99, no trial
 - Product IDs:
   - Men: `com.samayvashsht.momentummen.monthly` / `.yearly` / `.lifetime`
@@ -42,8 +42,8 @@ Train by timer or by reps on every exercise, with a short form cue on screen. Fo
 The app is a general training tool. It does not offer medical, diet, or weight-loss advice.
 
 Download is free. Momentum Pro is optional:
-- $2.99 per month, with a 7-day free trial
-- $19.99 per year, with a 7-day free trial
+- $5.99 per month, with a 7-day free trial
+- $29.99 per year, with a 7-day free trial
 - $39.99 for lifetime access, a one-time purchase with no trial
 
 Prices are shown in the app as charged by the App Store for your storefront. Cancel a subscription at least 24 hours before the trial or period ends to avoid renewal. Manage or cancel in your Apple ID settings.
@@ -70,8 +70,8 @@ Open Today for the next session, or browse the library. Each exercise has a shor
 The app is a general training tool. It does not offer medical, diet, or weight-loss advice.
 
 Download is free. Momentum Pro is optional:
-- $2.99 per month, with a 7-day free trial
-- $19.99 per year, with a 7-day free trial
+- $5.99 per month, with a 7-day free trial
+- $29.99 per year, with a 7-day free trial
 - $39.99 for lifetime access, a one-time purchase with no trial
 
 Prices are shown in the app as charged by the App Store for your storefront. Cancel a subscription at least 24 hours before the trial or period ends to avoid renewal. Manage or cancel in your Apple ID settings.

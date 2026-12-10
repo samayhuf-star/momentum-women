@@ -31,7 +31,7 @@ export default function Done() {
             <Ionicons name="checkmark" size={64} color={color.onAccent} />
           </View>
         </View>
-        <SmallButton ghost label="Share" testID="done-share" onPress={() => Share.share({ message: `I finished ${title} in Momentum Women.` })} />
+        <SmallButton ghost label="Share" testID="done-share" onPress={() => Share.share({ message: `I finished ${title} in Womentum.` })} />
         <View style={{ alignSelf: 'stretch', gap: 6 }}>
           <Text style={{ fontFamily: font.semi, fontSize: 13, color: color.accent }}>{title}</Text>
           <Heading size={30}>Workout complete</Heading>

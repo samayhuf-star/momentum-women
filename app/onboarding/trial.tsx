@@ -3,6 +3,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Body, PrimaryButton } from '../../components/ui';
+import { OnboardingProgress } from '../../components/onboarding';
+import { nextRoute, stepOf } from '../../lib/onboarding';
 import { color, font } from '../../lib/theme';
 
 const STEPS = [
@@ -16,7 +18,10 @@ export default function Trial() {
   const router = useRouter();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }} testID="trial">
-      <View style={{ flex: 1, padding: 24, paddingTop: 40, gap: 28 }}>
+      <View style={{ paddingHorizontal: 24, paddingTop: 8 }}>
+        <OnboardingProgress step={stepOf('trial')} />
+      </View>
+      <View style={{ flex: 1, padding: 24, paddingTop: 32, gap: 28 }}>
         <Text accessibilityRole="header" style={{ fontFamily: font.head, fontSize: 30, lineHeight: 34, color: color.text }}>
           How your <Text style={{ color: color.accent }}>free trial</Text> works
         </Text>
@@ -38,7 +43,7 @@ export default function Trial() {
         </View>
       </View>
       <View style={{ paddingHorizontal: 24, paddingBottom: 12 }}>
-        <PrimaryButton label="Continue" testID="trial-continue" onPress={() => router.push('/paywall')} />
+        <PrimaryButton label="Continue" testID="trial-continue" onPress={() => router.push(nextRoute('trial') as never)} />
       </View>
     </SafeAreaView>
   );

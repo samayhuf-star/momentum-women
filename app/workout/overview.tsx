@@ -5,11 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { Heading, IconButton, PrimaryButton } from '../../components/ui';
 import Thumb from '../../components/Thumb';
 import { exerciseById, findSession } from '../../data/programmes';
+import { usePro } from '../../context/ProContext';
+import { isLocked } from '../../lib/access';
 import { color, font } from '../../lib/theme';
 
 export default function Overview() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { canTrain, loading } = usePro();
   const session = findSession(String(id));
   if (!session) return null;
   return (
@@ -48,7 +51,7 @@ export default function Overview() {
         ))}
       </ScrollView>
       <View style={{ paddingHorizontal: 20, paddingBottom: 12, paddingTop: 8 }}>
-        <PrimaryButton label="Start workout" testID="overview-start" onPress={() => router.replace({ pathname: '/workout/player', params: { id: session.key } })} />
+        <PrimaryButton label="Start workout" testID="overview-start" onPress={() => (loading || !isLocked(session.key, canTrain) ? router.replace({ pathname: '/workout/player', params: { id: session.key } }) : router.push('/paywall'))} />
       </View>
     </SafeAreaView>
   );

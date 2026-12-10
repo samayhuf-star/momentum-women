@@ -11,12 +11,12 @@ import { AuthProvider } from '../context/AuthContext';
 import { ProgressProvider } from '../context/ProgressContext';
 import { ProProvider } from '../context/ProContext';
 import { PlanProvider } from '../context/PlanContext';
-import { initPush } from '../lib/push';
+import { initOneSignal } from '../lib/onesignal';
 import { color } from '../lib/theme';
 
 export default function RootLayout() {
   useEffect(() => {
-    initPush();
+    initOneSignal();
   }, []);
   const [loaded, error] = useFonts({ Archivo_800ExtraBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
   if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: color.bg }} />;

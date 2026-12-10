@@ -3,27 +3,34 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Body, Heading, Photo, SmallButton } from '../../components/ui';
 import { matchProgrammes, programmes, type Programme } from '../../data/programmes';
+import { OnboardingProgress } from '../../components/onboarding';
 import { usePlan } from '../../context/PlanContext';
+import { usePro } from '../../context/ProContext';
+import { programmeRequiresPro } from '../../lib/access';
+import { hasAnswers, nextRoute, programmesFor, stepOf } from '../../lib/onboarding';
 import { photos } from '../../lib/photos';
 import { color, font } from '../../lib/theme';
 
 export default function Programmes() {
   const router = useRouter();
   const plan = usePlan();
-  const matched = matchProgrammes(plan.styles, plan.length);
+  const { canTrain } = usePro();
+  // Answers from onboarding rank the programmes, best match first; older saves fall back to the filters.
+  const matched = hasAnswers(plan) ? programmesFor(plan) : matchProgrammes(plan.styles, plan.length);
   const list: Programme[] = matched.length ? matched : programmes;
 
   const choose = async (id: string) => {
     await plan.chooseProgramme(id);
-    router.push(plan.onboarded ? '/(tabs)' : '/onboarding/benefits');
+    router.push(plan.onboarded ? '/(tabs)' : (nextRoute('programmes') as never));
   };
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: color.bg }} testID="programmes">
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
+        {!plan.onboarded ? <OnboardingProgress step={stepOf('programmes')} /> : null}
         <View style={{ gap: 6 }}>
-          <Heading size={20}>Pick your programme</Heading>
-          <Body size={14}>Choose one to finish setup. You can switch at any time.</Body>
+          <Heading size={20}>{plan.name && !plan.onboarded ? `${plan.name}, pick your programme` : 'Pick your programme'}</Heading>
+          <Body size={14}>{hasAnswers(plan) ? 'Matched to your answers, best fit first. You can switch at any time.' : 'Choose one to finish setup. You can switch at any time.'}</Body>
         </View>
         {list.map((p, i) => (
           <View key={p.id} style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: color.card }}>
@@ -34,7 +41,9 @@ export default function Programmes() {
               </View>
             ) : null}
             <View style={{ padding: 18, alignItems: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: font.semi, fontSize: 14, color: color.muted }}>{p.tagline} · {p.length} min</Text>
+              <Text style={{ fontFamily: font.semi, fontSize: 14, color: color.muted }}>
+                {p.tagline} · {p.length} min{plan.onboarded && !canTrain && programmeRequiresPro(p.id) ? ' · Pro' : ''}
+              </Text>
               <Heading size={32} style={{ textAlign: 'center' }}>{p.name}</Heading>
               <Body size={14} style={{ textAlign: 'center' }}>{p.description}</Body>
               <View style={{ flexDirection: 'row', gap: 12, paddingTop: 8 }}>

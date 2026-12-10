@@ -3,6 +3,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Body, Heading, PrimaryButton, Wordmark } from '../../components/ui';
+import { OnboardingProgress } from '../../components/onboarding';
+import { usePlan } from '../../context/PlanContext';
+import { nextRoute, stepOf } from '../../lib/onboarding';
 import { color, font } from '../../lib/theme';
 
 const ITEMS: [keyof typeof Ionicons.glyphMap, string, string][] = [
@@ -10,17 +13,19 @@ const ITEMS: [keyof typeof Ionicons.glyphMap, string, string][] = [
   ['play-circle-outline', 'Every move shown', 'Start and finish positions with a form cue and built-in timers.'],
   ['home-outline', 'Home or gym', 'Dumbbell and bodyweight sessions you can do anywhere.'],
   ['trending-up-outline', 'Progress journal', 'Log reps and weights and see your personal bests.'],
-  ['notifications-outline', 'Reminders', 'A nudge on your training days, if you want one.'],
+  ['notifications-outline', 'Reminders', 'A nudge on your training days at the time you picked, if you want one.'],
 ];
 
 export default function Benefits() {
   const router = useRouter();
+  const plan = usePlan();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }} testID="benefits">
       <ScrollView contentContainerStyle={{ padding: 24, gap: 24 }}>
-        <View style={{ gap: 10, paddingTop: 16 }}>
+        <OnboardingProgress step={stepOf('benefits')} />
+        <View style={{ gap: 10, paddingTop: 8 }}>
           <Wordmark />
-          <Heading size={34}>What you get</Heading>
+          <Heading size={34}>{plan.name ? `${plan.name}, here is what you get` : 'What you get'}</Heading>
         </View>
         {ITEMS.map(([icon, title, text]) => (
           <View key={title} style={{ flexDirection: 'row', gap: 14 }}>
@@ -35,7 +40,7 @@ export default function Benefits() {
         ))}
       </ScrollView>
       <View style={{ paddingHorizontal: 24, paddingBottom: 12 }}>
-        <PrimaryButton label="Continue" testID="benefits-continue" onPress={() => router.push('/onboarding/trial')} />
+        <PrimaryButton label="Continue" testID="benefits-continue" onPress={() => router.push(nextRoute('benefits') as never)} />
       </View>
     </SafeAreaView>
   );

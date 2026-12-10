@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Momentum – Women's Workout",
+    "name": "Womentum",
     "slug": "momentum-women",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -52,7 +52,8 @@
     "extra": {
       "eas": {
         "projectId": "53a2cf35-ce2a-4aa6-aa9f-f63b318a9f5f"
-      }
+      },
+      "oneSignalAppId": "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
     },
     "owner": "krosz"
   }

@@ -16,7 +16,8 @@ export default function Intro() {
   const router = useRouter();
   const [i, setI] = useState(0);
   const slide = SLIDES[i];
-  const done = () => router.replace('/onboarding/find');
+  // Skip only skips the story slides; the questions that build the plan come next.
+  const done = () => router.push('/onboarding/name');
   const next = () => (i < SLIDES.length - 1 ? setI(i + 1) : done());
 
   return (

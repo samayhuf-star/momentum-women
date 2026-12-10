@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import Purchases, { LOG_LEVEL, type CustomerInfo } from 'react-native-purchases';
+import Purchases, { LOG_LEVEL, type CustomerInfo, type PurchasesOffering } from 'react-native-purchases';
 import RevenueCatUI from 'react-native-purchases-ui';
 import { ENTITLEMENT } from './pro';
 
@@ -95,6 +95,18 @@ export async function openCustomerCenter() {
     await RevenueCatUI.presentCustomerCenter();
   } catch (e) {
     log('customerCenter', e);
+  }
+}
+
+/** An offering by identifier (`default` or `upgrade`), or null when it is missing or the store is off. */
+export async function getOffering(id: string): Promise<PurchasesOffering | null> {
+  if (!configured) return null;
+  try {
+    const offerings = await Purchases.getOfferings();
+    return offerings.all[id] ?? (id === 'default' ? offerings.current : null) ?? null;
+  } catch (e) {
+    log('getOfferings', e);
+    return null;
   }
 }
 
