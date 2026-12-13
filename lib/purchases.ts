@@ -1,174 +1,201 @@
 import { Linking, Platform } from 'react-native';
-import Purchases, {
-  PURCHASES_ERROR_CODE,
-  type CustomerInfo,
-  type PurchasesPackage,
-  type PurchasesStoreProduct,
-} from 'react-native-purchases';
-import { PRODUCT_CATALOG } from './pro';
+import { freeTrialDays, type ProductLike } from './introOffer';
+import { trackPurchaseCompleted, trackPurchaseRestored, trackPurchaseStarted } from './analytics';
+import { ALL_PRODUCT_IDS, IAP_PRODUCT_IDS, PRODUCT_CATALOG, SUB_PRODUCT_IDS } from './pro';
 
-// RevenueCat-backed store layer. Public API is unchanged from the previous expo-iap
-// version (initIAP / loadPlans / refreshEntitlements / onEntitlementChange / buy /
-// manageSubscription / restore) so ProContext and the custom paywall are untouched.
-//
-// Premium = ANY active RevenueCat entitlement (so the entitlement id can be anything);
-// plans are matched to PRODUCT_CATALOG by store product id (offering/package names are free).
-// Requires env at build time: EXPO_PUBLIC_RC_IOS_KEY (iOS) / EXPO_PUBLIC_RC_ANDROID_KEY (Android).
+// Native StoreKit 2 via expo-iap. No third-party purchase backend.
+// Pro = an active subscription (weekly / monthly / yearly) OR the lifetime non-consumable.
 
 export type Plan = (typeof PRODUCT_CATALOG)[number] & {
   price: string;
-  product: PurchasesStoreProduct;
-  pkg: PurchasesPackage;
   trialDays: number | null;
 };
 export type BuyResult = 'purchased' | 'cancelled' | 'pending' | 'error';
 export type PlansLoad = { plans: Plan[]; error: string | null };
 
-const UNIT_DAYS: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
-let configured = false;
-const entitlementListeners = new Set<(isPremium: boolean) => void>();
+type IapModule = typeof import('expo-iap');
+type PurchaseLike = { productId?: string | null; id?: string | null };
 
-const emitPremium = (isPremium: boolean) => entitlementListeners.forEach((cb) => cb(isPremium));
-const isPremium = (info: CustomerInfo | null | undefined) =>
-  !!info && Object.keys(info.entitlements.active).length > 0;
+let connecting: Promise<boolean> | null = null;
+let connected = false;
+let subs: { remove: () => void }[] = [];
+let pendingBuy: { productId: string; resolve: (r: BuyResult) => void } | null = null;
+const listeners = new Set<(isPremium: boolean) => void>();
 
-const logErr = (action: string, e: unknown) => {
-  const err = e as { code?: unknown; message?: string; underlyingErrorMessage?: string };
-  console.log('[momentum-iap]', `${action} failed`, {
-    code: err?.code,
-    message: err?.message,
-    underlyingErrorMessage: err?.underlyingErrorMessage,
-  });
-};
+const emit = (v: boolean) => listeners.forEach((cb) => cb(v));
+const logErr = (action: string, e: unknown) =>
+  console.log('[womentum-iap]', `${action} failed`, (e as { message?: string })?.message);
+const loadIap = (): Promise<IapModule> => import('expo-iap');
 
-function apiKey(): string | undefined {
-  return Platform.OS === 'ios'
-    ? process.env.EXPO_PUBLIC_RC_IOS_KEY
-    : process.env.EXPO_PUBLIC_RC_ANDROID_KEY;
+/** Pure: does this list of owned product ids grant Pro? */
+export function hasProEntitlement(ownedIds: readonly string[]): boolean {
+  return ownedIds.some((id) => ALL_PRODUCT_IDS.includes(id));
+}
+
+async function ensureConnected(): Promise<boolean> {
+  if (Platform.OS !== 'ios') return false;
+  if (connected) return true;
+  if (connecting) return connecting;
+  connecting = (async () => {
+    try {
+      const iap = await loadIap();
+      if (!(await iap.initConnection())) return false;
+      subs.push(
+        iap.purchaseUpdatedListener((purchase) => {
+          void (async () => {
+            const id = (purchase as PurchaseLike).productId ?? '';
+            try {
+              await iap.finishTransaction({ purchase, isConsumable: false });
+            } catch (e) {
+              logErr('finishTransaction', e);
+            }
+            const premium = await isPremium();
+            emit(premium);
+            if (premium) trackPurchaseCompleted(id);
+            if (pendingBuy && (!pendingBuy.productId || pendingBuy.productId === id)) {
+              pendingBuy.resolve(premium ? 'purchased' : 'error');
+              pendingBuy = null;
+            }
+          })();
+        }),
+        iap.purchaseErrorListener((err) => {
+          if (!pendingBuy) return;
+          const code = String((err as { code?: unknown })?.code ?? '').toLowerCase();
+          pendingBuy.resolve(code.includes('cancel') ? 'cancelled' : code.includes('defer') || code.includes('pending') ? 'pending' : 'error');
+          pendingBuy = null;
+        }),
+      );
+      connected = true;
+      return true;
+    } catch (e) {
+      logErr('initConnection', e);
+      return false;
+    } finally {
+      connecting = null;
+    }
+  })();
+  return connecting;
 }
 
 export async function initIAP(): Promise<boolean> {
-  if (configured) return true;
-  const key = apiKey();
-  if (!key) {
-    logErr('configure', { message: 'missing RevenueCat API key (EXPO_PUBLIC_RC_IOS_KEY)' });
+  return ensureConnected();
+}
+
+async function isPremium(): Promise<boolean> {
+  if (!(await ensureConnected())) return false;
+  try {
+    const iap = await loadIap();
+    if (await iap.hasActiveSubscriptions([...SUB_PRODUCT_IDS])) return true;
+    const owned = await iap.getAvailablePurchases();
+    return hasProEntitlement((owned as PurchaseLike[]).map((p) => p.productId || p.id || '').filter(Boolean));
+  } catch (e) {
+    logErr('entitlements', e);
     return false;
   }
-  try {
-    Purchases.configure({ apiKey: key });
-    Purchases.addCustomerInfoUpdateListener((info) => emitPremium(isPremium(info)));
-    configured = true;
-    return true;
-  } catch (e) {
-    logErr('configure', e);
-    return false;
-  }
-}
-
-function introDays(product: PurchasesStoreProduct): number | null {
-  const ip = product.introPrice;
-  if (!ip || ip.price !== 0) return null; // only a *free* trial counts
-  const per = UNIT_DAYS[ip.periodUnit] ?? 0;
-  const days = per * (ip.periodNumberOfUnits || 1) * (ip.cycles || 1);
-  return days > 0 ? days : null;
-}
-
-async function trialEligible(productId: string): Promise<boolean> {
-  if (Platform.OS !== 'ios') return true;
-  try {
-    const map = await Purchases.checkTrialOrIntroductoryPriceEligibility([productId]);
-    return map?.[productId]?.status !== 1; // 1 = INELIGIBLE; unknown/eligible both allowed
-  } catch (e) {
-    logErr('checkTrialEligibility', e);
-    return true;
-  }
-}
-
-export async function loadPlans(): Promise<PlansLoad> {
-  if (!(await initIAP())) {
-    return { plans: [], error: 'Plans unavailable right now. Please try again shortly.' };
-  }
-  let packages: PurchasesPackage[] = [];
-  try {
-    const offerings = await Purchases.getOfferings();
-    packages = offerings.current?.availablePackages ?? [];
-  } catch (e) {
-    logErr('getOfferings', e);
-  }
-  const byProductId = new Map<string, PurchasesPackage>();
-  for (const pkg of packages) {
-    if (pkg.product?.identifier) byProductId.set(pkg.product.identifier, pkg);
-  }
-  const plans: Plan[] = [];
-  for (const def of PRODUCT_CATALOG) {
-    const pkg = byProductId.get(def.id);
-    if (!pkg) continue;
-    let trialDays: number | null = null;
-    if (def.kind !== 'lifetime') {
-      const days = introDays(pkg.product);
-      trialDays = days && (await trialEligible(def.id)) ? days : null;
-    }
-    plans.push({ ...def, price: pkg.product.priceString, product: pkg.product, pkg, trialDays });
-  }
-  if (!plans.length) {
-    return { plans: [], error: 'Plans unavailable right now. Please try again shortly.' };
-  }
-  return { plans, error: null };
 }
 
 export async function refreshEntitlements(): Promise<boolean> {
-  if (!(await initIAP())) return false;
-  try {
-    return isPremium(await Purchases.getCustomerInfo());
-  } catch (e) {
-    logErr('getCustomerInfo', e);
-    return false;
-  }
+  return isPremium();
 }
 
 export function onEntitlementChange(cb: (isPremium: boolean) => void): () => void {
-  entitlementListeners.add(cb);
+  listeners.add(cb);
   return () => {
-    entitlementListeners.delete(cb);
+    listeners.delete(cb);
   };
 }
 
-export async function buy(plan: Plan): Promise<BuyResult> {
-  if (!(await initIAP())) return 'error';
-  if (!plan?.pkg) return 'error';
+export async function loadPlans(): Promise<PlansLoad> {
+  const none = { plans: [], error: 'Plans unavailable right now. Please try again shortly.' };
+  if (!(await ensureConnected())) return none;
   try {
-    const { customerInfo } = await Purchases.purchasePackage(plan.pkg);
-    const entitled = isPremium(customerInfo);
-    emitPremium(entitled);
-    return entitled ? 'purchased' : 'error';
+    const iap = await loadIap();
+    const [subProducts, lifetime] = await Promise.all([
+      iap.fetchProducts({ skus: [...SUB_PRODUCT_IDS], type: 'subs' }),
+      iap.fetchProducts({ skus: [...IAP_PRODUCT_IDS], type: 'in-app' }),
+    ]);
+    const byId = new Map<string, Record<string, unknown>>();
+    for (const p of [...(subProducts ?? []), ...(lifetime ?? [])]) byId.set((p as { id: string }).id, p as unknown as Record<string, unknown>);
+    const plans: Plan[] = [];
+    for (const def of PRODUCT_CATALOG) {
+      const p = byId.get(def.id);
+      if (!p) continue;
+      let trialDays: number | null = null;
+      if (def.kind === 'yearly') {
+        trialDays = freeTrialDays(p as ProductLike);
+        if (trialDays) {
+          try {
+            const eligible = await iap.isEligibleForIntroOfferIOS(def.id);
+            if (eligible === false) trialDays = null;
+          } catch {
+            /* unknown: keep the store-reported trial */
+          }
+        }
+      }
+      plans.push({ ...def, price: String(p.displayPrice ?? ''), trialDays });
+    }
+    return plans.length ? { plans, error: null } : none;
   } catch (e) {
-    if ((e as { userCancelled?: boolean })?.userCancelled) return 'cancelled';
-    if ((e as { code?: string })?.code === PURCHASES_ERROR_CODE.PAYMENT_PENDING_ERROR) return 'pending';
-    logErr('purchasePackage', e);
+    logErr('fetchProducts', e);
+    return none;
+  }
+}
+
+export async function buy(plan: Plan): Promise<BuyResult> {
+  if (!(await ensureConnected())) return 'error';
+  try {
+    const iap = await loadIap();
+    trackPurchaseStarted(plan.id);
+    const result = new Promise<BuyResult>((resolve) => {
+      const timer = setTimeout(() => {
+        if (pendingBuy) {
+          pendingBuy = null;
+          resolve('error');
+        }
+      }, 120_000);
+      pendingBuy = {
+        productId: plan.id,
+        resolve: (r) => {
+          clearTimeout(timer);
+          resolve(r);
+        },
+      };
+    });
+    iap
+      .requestPurchase({ type: plan.type, request: { apple: { sku: plan.id } } })
+      .catch((e) => {
+        logErr('requestPurchase', e);
+        pendingBuy?.resolve('error');
+        pendingBuy = null;
+      });
+    return await result;
+  } catch (e) {
+    logErr('buy', e);
+    pendingBuy = null;
     return 'error';
   }
 }
 
-export async function manageSubscription(): Promise<void> {
-  const url =
-    Platform.OS === 'ios'
-      ? 'https://apps.apple.com/account/subscriptions'
-      : 'https://play.google.com/store/account/subscriptions';
-  try {
-    await Linking.openURL(url);
-  } catch (e) {
-    logErr('manageSubscription', e);
-  }
-}
-
 export async function restore(): Promise<boolean> {
-  if (!(await initIAP())) return false;
+  if (!(await ensureConnected())) return false;
   try {
-    const entitled = isPremium(await Purchases.restorePurchases());
-    emitPremium(entitled);
-    return entitled;
+    const iap = await loadIap();
+    await iap.restorePurchases();
+    const premium = await isPremium();
+    emit(premium);
+    if (premium) trackPurchaseRestored();
+    return premium;
   } catch (e) {
     logErr('restorePurchases', e);
     return false;
+  }
+}
+
+export async function manageSubscription(): Promise<void> {
+  try {
+    const iap = await loadIap();
+    await iap.showManageSubscriptionsIOS();
+  } catch {
+    Linking.openURL('https://apps.apple.com/account/subscriptions').catch(() => {});
   }
 }

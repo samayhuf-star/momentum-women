@@ -55,7 +55,7 @@ test('startup still initializes OneSignal only after consent', () => {
   assert.match(src, /OneSignal\.setConsentGiven\(true\)/);
   assert.match(src, /OneSignal\.Notifications\.requestPermission\(true\)/);
   assert.match(src, /if \(\(await AsyncStorage\.getItem\(CONSENT_KEY\)\) === 'yes'\) start\(\)/);
-  const layout = read('app/_layout.tsx');
+  const layout = read('context/AppEffects.tsx');
   assert.match(layout, /initOneSignal\(\)/);
   const pkg = JSON.parse(read('package.json'));
   assert.ok(pkg.dependencies['onesignal-expo-plugin']);

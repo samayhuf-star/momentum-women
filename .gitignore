@@ -10,3 +10,6 @@ android/
 npm-debug.log*
 .DS_Store
 assets/gifs/
+
+GoogleService-Info.plist
+google-services.json

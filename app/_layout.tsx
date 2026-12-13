@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -6,12 +5,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '../context/AuthContext';
 import { ProgressProvider } from '../context/ProgressContext';
 import { ProProvider } from '../context/ProContext';
-import { initOneSignal } from '../lib/onesignal';
+import AppEffects from '../context/AppEffects';
 
 export default function RootLayout() {
-  useEffect(() => {
-    initOneSignal();
-  }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -19,6 +15,7 @@ export default function RootLayout() {
           <ProgressProvider>
             <ProProvider>
               <StatusBar style="dark" />
+              <AppEffects />
               <Stack
                 screenOptions={{
                   headerShown: false,
