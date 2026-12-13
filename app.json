@@ -28,6 +28,7 @@
       }
     },
     "plugins": [
+      "./plugins/withNoAppGroups",
       "expo-router",
       [
         "onesignal-expo-plugin",
@@ -78,12 +79,7 @@
               "appExtensions": [
                 {
                   "targetName": "OneSignalNotificationServiceExtension",
-                  "bundleIdentifier": "com.samayvashsht.momentumwomen.OneSignalNotificationServiceExtension",
-                  "entitlements": {
-                    "com.apple.security.application-groups": [
-                      "group.com.samayvashsht.momentumwomen.onesignal"
-                    ]
-                  }
+                  "bundleIdentifier": "com.samayvashsht.momentumwomen.OneSignalNotificationServiceExtension"
                 }
               ]
             }
