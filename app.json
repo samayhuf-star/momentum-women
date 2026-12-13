@@ -2,16 +2,23 @@
   "expo": {
     "name": "Womentum",
     "slug": "momentum-women",
-    "version": "1.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.samayvashsht.momentumwomen",
-      "buildNumber": "4",
+      "buildNumber": "6",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
+      },
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "entitlements": {
+        "aps-environment": "production"
       }
     },
     "android": {
@@ -35,12 +42,53 @@
           "resizeMode": "contain",
           "backgroundColor": "#FFF5F8"
         }
+      ],
+      "expo-iap",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      [
+        "@react-native-firebase/analytics",
+        {
+          "ios": {
+            "withoutAdIdSupport": true
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableBackgroundRemoteNotifications": true
+        }
       ]
     ],
     "scheme": "momentum-women",
     "extra": {
       "eas": {
-        "projectId": "53a2cf35-ce2a-4aa6-aa9f-f63b318a9f5f"
+        "projectId": "53a2cf35-ce2a-4aa6-aa9f-f63b318a9f5f",
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "OneSignalNotificationServiceExtension",
+                  "bundleIdentifier": "com.samayvashsht.momentumwomen.OneSignalNotificationServiceExtension",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.samayvashsht.momentumwomen.onesignal"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       "oneSignalAppId": "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
     },

@@ -1,8 +1,15 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { usePro } from '../../context/ProContext';
+import { AdBanner } from '../../lib/ads/AdBanner';
 
 export default function TabLayout() {
+  const { isPro, loading } = usePro();
   return (
+    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+    <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: '#FF6B9D',
@@ -68,5 +75,11 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+    </View>
+    {/* Anchored banner for free users only; renders nothing for subscribers. */}
+    <SafeAreaView edges={[]}>
+      <AdBanner entitled={isPro || loading} />
+    </SafeAreaView>
+    </View>
   );
 }

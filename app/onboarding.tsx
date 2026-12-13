@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,6 +6,9 @@ import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../context/AuthContext';
 import { setPushConsent } from '../lib/onesignal';
+import { setRemindersEnabled } from '../lib/notifications';
+import { markDailyShown } from '../lib/paywallPrefs';
+import { trackOnboardingComplete, trackOnboardingStep } from '../lib/analytics';
 import { color, hit } from '../lib/theme';
 
 /** Total onboarding screens, including the paywall that ends the flow (read by the panel). */
@@ -73,6 +76,9 @@ export default function OnboardingScreen() {
   const [name, setName] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const step = STEPS[index];
+  useEffect(() => {
+    trackOnboardingStep(index + 1);
+  }, [index]);
   const picked = step.choice ? answers[step.choice.key] ?? [] : [];
 
   const toggle = (opt: string) => {
@@ -108,6 +114,8 @@ export default function OnboardingScreen() {
       ]);
     } catch {}
     if (!user) await loginAsGuest();
+    trackOnboardingComplete();
+    await markDailyShown();
     router.replace({ pathname: '/paywall', params: { from: 'onboarding' } });
   };
 
@@ -119,7 +127,11 @@ export default function OnboardingScreen() {
       return;
     }
     setFieldError(null);
-    if (step.reminders) await setPushConsent(!!pushYes);
+    if (step.reminders) {
+      // Local reminders first (shows the iOS permission prompt), then OneSignal consent.
+      const granted = await setRemindersEnabled(!!pushYes);
+      await setPushConsent(!!pushYes && granted);
+    }
     if (index < STEPS.length - 1) setIndex(index + 1);
     else await finish();
   };

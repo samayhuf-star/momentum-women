@@ -5,6 +5,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState, useEffect } from 'react';
 import { visibleExercises } from '../../data/exercises';
 import { useProgress } from '../../context/ProgressContext';
+import { usePro } from '../../context/ProContext';
+import { maybeShowInterstitial } from '../../lib/ads/interstitial';
+import { recordKeyAction } from '../../lib/paywallPrefs';
+import { shouldShowAfterKeyActions } from '../../lib/paywallTiming';
+import { trackEvent } from '../../lib/analytics';
 import ExerciseMedia from '../../components/ExerciseMedia';
 import { formatClock, SECONDS_PER_MOVE, sessionSeconds } from '../../lib/sessionMeta';
 import { color, hit, space, type } from '../../lib/theme';
@@ -13,6 +18,7 @@ export default function WorkoutPlayer() {
   const { id, ids } = useLocalSearchParams<{ id: string; ids?: string }>();
   const router = useRouter();
   const { completeWorkout } = useProgress();
+  const { isPro } = usePro();
 
   const list = useMemo(() => {
     const ordered = ids ? ids.split(',').filter(Boolean) : id ? [id] : [];
@@ -56,8 +62,22 @@ export default function WorkoutPlayer() {
       return;
     }
     await completeWorkout(sessionSeconds(list.length));
+    trackEvent('workout_complete');
+    const actions = await recordKeyAction();
+    const paywallNext = shouldShowAfterKeyActions({ isPro, actionCount: actions });
     Alert.alert('Done', 'Workout complete. Progress saved on this device.', [
-      { text: 'OK', onPress: () => router.back() },
+      {
+        text: 'OK',
+        onPress: () => {
+          router.back();
+          // Natural break: either the key-action paywall or (capped) interstitial, never both.
+          if (paywallNext) {
+            setTimeout(() => router.push({ pathname: '/paywall', params: { from: 'key_actions' } }), 400);
+          } else {
+            void maybeShowInterstitial(isPro);
+          }
+        },
+      },
     ]);
   };
 

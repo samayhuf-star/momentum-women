@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 16.0.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "local"
   },
   "build": {
     "development": {
@@ -25,8 +25,7 @@
       "environment": "production",
       "env": {
         "EXPO_PUBLIC_ONESIGNAL_APP_ID": "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
-      },
-      "autoIncrement": true
+      }
     }
   },
   "submit": {

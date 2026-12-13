@@ -1,6 +1,8 @@
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useProgress } from '../../context/ProgressContext';
+import { usePro } from '../../context/ProContext';
+import { NativeAdCard } from '../../lib/ads/NativeAdCard';
 import { formatProgressDay } from '../../lib/progressDate';
 import StreakRing from '../../components/StreakRing';
 import WeekStrip from '../../components/WeekStrip';
@@ -10,6 +12,7 @@ const TAB_EDGES = ['top', 'left', 'right'] as const;
 
 export default function ProgressScreen() {
   const { streak, totalWorkouts, completedDays, minutes, loading } = useProgress();
+  const { isPro, loading: proLoading } = usePro();
 
   return (
     <SafeAreaView style={styles.safe} edges={TAB_EDGES}>
@@ -47,6 +50,11 @@ export default function ProgressScreen() {
               </Text>
             ))
           )}
+        </View>
+
+        {/* Native ad (free users only, labelled "Ad"). */}
+        <View style={{ marginTop: space.lg }}>
+          <NativeAdCard entitled={isPro || proLoading} historyCount={completedDays.length} />
         </View>
       </ScrollView>
     </SafeAreaView>

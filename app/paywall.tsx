@@ -14,26 +14,43 @@ import { buy, loadPlans, manageSubscription, restore, type Plan } from '../lib/p
 import { ctaText, planLine, renewalDisclosure } from '../lib/introOffer';
 import { APPLE_EULA_URL, FREE_FEATURES, PRIVACY_URL, PRO_FEATURES, TERMS_URL } from '../lib/pro';
 import { usePro } from '../context/ProContext';
+import { trackPaywallDismissed, trackPaywallView, type PaywallPlacement } from '../lib/analytics';
+import { bootAds } from '../lib/ads/boot';
+import { setAdContext } from '../lib/ads/fullscreen';
 
-// Seconds before the close button shows.
-const CLOSE_DELAY_MS = 3000;
+const PLACEMENTS: Record<string, PaywallPlacement> = {
+  onboarding: 'post_onboarding',
+  daily_open: 'daily_open',
+  key_actions: 'key_actions',
+  pro_feature: 'pro_feature',
+  settings: 'settings',
+};
 
 export default function PaywallScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   // Opened as the last onboarding screen: leaving goes to the app, not back into onboarding.
-  const dismiss = () => (from === 'onboarding' ? router.replace('/(tabs)') : router.back());
+  const placement = PLACEMENTS[from ?? ''] ?? 'unknown';
+  const dismiss = () => {
+    trackPaywallDismissed(placement);
+    if (from === 'onboarding') router.replace('/(tabs)');
+    else if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)');
+  };
   const { isPro, refresh } = usePro();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  // The close X appears after a short pause so the offer can be read first.
-  const [showClose, setShowClose] = useState(false);
+  // Ads stay off while the paywall is up and for 60s after it closes (see lib/adGate.ts).
   useEffect(() => {
-    const t = setTimeout(() => setShowClose(true), CLOSE_DELAY_MS);
-    return () => clearTimeout(t);
-  }, []);
+    trackPaywallView(placement);
+    setAdContext({ paywallVisible: true });
+    return () => {
+      setAdContext({ paywallVisible: false });
+      void bootAds();
+    };
+  }, [placement]);
 
   const reload = async () => {
     setLoading(true);
@@ -81,16 +98,14 @@ export default function PaywallScreen() {
     }
   };
 
-  // Lifetime is offered only to people who already pay (weekly, monthly or annual),
-  // from Settings. New users see weekly, monthly and annual.
-  const visiblePlans = plans.filter((p) => p.kind !== 'lifetime' || isPro);
+  // All four plans (weekly, monthly, yearly, lifetime) are always offered.
+  const visiblePlans = plans;
   const hasTrial = visiblePlans.some((p) => p.trialDays && p.trialDays > 0);
   const canBuy = visiblePlans.length > 0 && !busy;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} testID="paywall">
       <View style={styles.closeRow}>
-        {showClose ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close"
@@ -101,7 +116,6 @@ export default function PaywallScreen() {
           >
             <Text style={styles.closeText}>✕</Text>
           </Pressable>
-        ) : null}
       </View>
 
       <Text style={styles.title}>Womentum Pro</Text>

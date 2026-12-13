@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useProgress } from '../../context/ProgressContext';
 import { usePro } from '../../context/ProContext';
+import { useProAccess } from '../../lib/useProAccess';
 import { exercises, visiblePlans as plans } from '../../data/exercises';
 import WeekStrip from '../../components/WeekStrip';
 import MonthStrip from '../../components/MonthStrip';
@@ -18,6 +19,7 @@ export default function TodayScreen() {
   const router = useRouter();
   const { streak, totalWorkouts, completedDays, loading } = useProgress();
   const { isPro } = usePro();
+  const { gate } = useProAccess();
   const profile = useProfile();
   const todayPlan =
     plans.find((p) => p.id === suggestedPlanId(profile)) ?? plans.find((p) => p.id === 'beginner') ?? plans[0];
@@ -29,10 +31,7 @@ export default function TodayScreen() {
   const startToday = () => {
     if (!todayPlan) return;
     // Pro plans stay locked for free users: open the paywall instead.
-    if (planRequiresPro(todayPlan.id) && !isPro) {
-      router.push('/paywall');
-      return;
-    }
+    if (planRequiresPro(todayPlan.id) && !gate(router)) return;
     router.push({
       pathname: '/workout/[id]',
       params: { id: todayPlan.exerciseIds[0], ids: todayPlan.exerciseIds.join(',') },
@@ -51,7 +50,7 @@ export default function TodayScreen() {
             accessibilityRole="button"
             accessibilityLabel={isPro ? 'Womentum Pro is active' : 'Womentum Pro'}
             style={styles.proPill}
-            onPress={() => router.push('/paywall')}
+            onPress={() => router.push({ pathname: '/paywall', params: { from: 'pro_feature' } })}
             testID="open-paywall"
           >
             <Ionicons name={isPro ? 'checkmark-circle' : 'lock-closed'} size={16} color={color.pinkDeep} />
