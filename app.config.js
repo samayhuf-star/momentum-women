@@ -1,6 +1,5 @@
-const fs = require('fs');
-const path = require('path');
 const admob = require('./admob.config.js');
+const { ATT_USAGE } = require('./plugins/withIosLaunchHardening');
 
 /** Google-recommended SKAdNetwork identifiers for AdMob (update periodically). */
 const SK_AD_NETWORK_ITEMS = [
@@ -56,29 +55,47 @@ const SK_AD_NETWORK_ITEMS = [
   '3qcr597p9d.skadnetwork',
 ];
 
-const ATT_USAGE =
-  'Womentum uses this identifier to show you more relevant ads. You can decline and still use the app; ads may be less personalized.';
+const HARDENING_PLUGIN = './plugins/withIosLaunchHardening';
+
+function pluginName(entry) {
+  return Array.isArray(entry) ? entry[0] : entry;
+}
 
 /**
- * Dynamic Expo config. Static config lives in app.json; this adds the AdMob and
- * ATT plugins (app IDs come from admob.config.js, currently GOOGLE TEST IDs).
+ * Dynamic Expo config. Static config lives in app.json.
+ * AdMob is omitted unless a production App ID is provided via
+ * EXPO_PUBLIC_ADMOB_IOS_APP_ID / EXPO_PUBLIC_ADMOB_ANDROID_APP_ID.
  * GoogleService-Info.plist is gitignored and supplied locally / by EAS file env.
  */
 module.exports = ({ config }) => {
   const plugins = (config.plugins || []).filter((p) => {
-    const name = Array.isArray(p) ? p[0] : p;
-    return name !== 'react-native-google-mobile-ads' && name !== 'expo-tracking-transparency';
+    const name = pluginName(p);
+    return (
+      name !== 'react-native-google-mobile-ads' &&
+      name !== 'expo-tracking-transparency' &&
+      name !== HARDENING_PLUGIN
+    );
   });
-  plugins.push([
-    'react-native-google-mobile-ads',
-    {
-      androidAppId: admob.androidAppId,
-      iosAppId: admob.iosAppId, // TEST id until a real iOS AdMob app exists
-      delayAppMeasurementInit: true,
-      userTrackingUsageDescription: ATT_USAGE,
-      skAdNetworkItems: SK_AD_NETWORK_ITEMS,
-    },
-  ]);
+
+  const iosAppId = admob.resolveAdMobAppId(admob.iosAppId);
+  const androidAppId = admob.resolveAdMobAppId(admob.androidAppId);
+  if (iosAppId) {
+    plugins.push([
+      'react-native-google-mobile-ads',
+      {
+        ...(androidAppId ? { androidAppId } : {}),
+        iosAppId,
+        delayAppMeasurementInit: true,
+        userTrackingUsageDescription: ATT_USAGE,
+        skAdNetworkItems: SK_AD_NETWORK_ITEMS,
+      },
+    ]);
+  }
+
   plugins.push(['expo-tracking-transparency', { userTrackingPermission: ATT_USAGE }]);
+  // Last so NSE dedupe runs after onesignal-expo-plugin, and AppDelegate
+  // hardening still wins because RNFB skips when FirebaseApp.configure is present.
+  plugins.push(HARDENING_PLUGIN);
+
   return { ...config, plugins };
 };

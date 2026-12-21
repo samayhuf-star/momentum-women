@@ -16,6 +16,9 @@
     "lib/onesignalAppId.test.ts",
     "lib/adGate.test.ts",
     "lib/paywallTiming.test.ts",
-    "lib/reminderPlan.test.ts"
+    "lib/reminderPlan.test.ts",
+    "lib/paywallRetry.test.ts",
+    "lib/iosLaunchHardening.test.ts",
+    "lib/startupResilience.test.ts"
   ]
 }
