@@ -15,12 +15,7 @@
         "UIBackgroundModes": [
           "remote-notification"
         ],
-        "NSLocationWhenInUseUsageDescription": "Womentum does not track your location. Approximate location may be used by our ads and notification partners to show more relevant content.",
-        "NSPhotoLibraryUsageDescription": "Womentum needs photo library access only when you choose to pick or save an image.",
-        "NSPhotoLibraryAddUsageDescription": "Womentum needs permission to save images to your photo library when you choose to.",
-        "NSCameraUsageDescription": "Womentum uses the camera only when you choose to take a photo or scan.",
-        "NSMicrophoneUsageDescription": "Womentum uses the microphone only when you choose a feature that records audio.",
-        "NSUserTrackingUsageDescription": "Your data is used to show you more relevant ads and keep Womentum free. You can change this any time in Settings."
+        "NSUserTrackingUsageDescription": "Womentum uses this identifier to show you more relevant ads. You can decline and still use the app; ads may be less personalized."
       },
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
@@ -88,7 +83,12 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "dynamic"
+            "useFrameworks": "static",
+            "forceStaticLinking": [
+              "RNFBApp",
+              "RNFBAnalytics",
+              "RNFBRemoteConfig"
+            ]
           }
         }
       ],
@@ -106,7 +106,8 @@
         {
           "enableBackgroundRemoteNotifications": true
         }
-      ]
+      ],
+      "./plugins/withIosLaunchHardening"
     ],
     "scheme": "momentum-women",
     "extra": {
@@ -118,19 +119,6 @@
                 {
                   "targetName": "OneSignalNotificationServiceExtension",
                   "bundleIdentifier": "com.samayvashsht.momentumwomen.OneSignalNotificationServiceExtension"
-                },
-                {
-                  "targetName": "OneSignalNotificationServiceExtension",
-                  "bundleIdentifier": "com.samayvashsht.momentumwomen.OneSignalNotificationServiceExtension"
-                },
-                {
-                  "targetName": "OneSignalNotificationServiceExtension",
-                  "bundleIdentifier": "com.samayvashsht.momentumwomen.OneSignalNotificationServiceExtension",
-                  "entitlements": {
-                    "com.apple.security.application-groups": [
-                      "group.com.samayvashsht.momentumwomen.onesignal"
-                    ]
-                  }
                 }
               ]
             }

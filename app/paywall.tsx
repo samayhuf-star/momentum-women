@@ -17,6 +17,7 @@ import { usePro } from '../context/ProContext';
 import { trackPaywallDismissed, trackPaywallView, type PaywallPlacement } from '../lib/analytics';
 import { bootAds } from '../lib/ads/boot';
 import { setAdContext } from '../lib/ads/fullscreen';
+import { shouldShowPaywallRetry } from '../lib/paywallRetry';
 
 const PLACEMENTS: Record<string, PaywallPlacement> = {
   onboarding: 'post_onboarding',
@@ -132,6 +133,18 @@ export default function PaywallScreen() {
 
       {loading ? <ActivityIndicator color="#FF6B9D" style={{ marginTop: 24 }} /> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {shouldShowPaywallRetry({ loading, error, planCount: visiblePlans.length }) ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Retry"
+          onPress={() => { void reload(); }}
+          disabled={busy}
+          style={styles.retry}
+          testID="retry-plans"
+        >
+          <Text style={styles.retryText}>Retry</Text>
+        </Pressable>
+      ) : null}
 
       {visiblePlans.map((plan) => (
         <Pressable accessibilityRole="button"
@@ -180,6 +193,16 @@ const styles = StyleSheet.create({
   active: { textAlign: 'center', color: '#FF6B9D', marginBottom: 12 },
   benefit: { fontSize: 15, marginVertical: 4, color: '#1A1A1A' },
   error: { color: '#b91c1c', marginTop: 16, textAlign: 'center' },
+  retry: {
+    minHeight: 44,
+    marginTop: 16,
+    borderRadius: 12,
+    backgroundColor: '#FF6B9D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  retryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   offer: { backgroundColor: '#fff', borderRadius: 16, padding: 16, marginTop: 12, alignItems: 'center' },
   offerYear: { borderWidth: 2, borderColor: '#FF6B9D' },
   offerLabel: { color: '#666', fontWeight: '600' },

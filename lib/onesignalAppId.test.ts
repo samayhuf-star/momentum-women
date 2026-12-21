@@ -54,7 +54,9 @@ test('startup still initializes OneSignal only after consent', () => {
   assert.match(src, /OneSignal\.initialize\(appId\)/);
   assert.match(src, /OneSignal\.setConsentGiven\(true\)/);
   assert.match(src, /OneSignal\.Notifications\.requestPermission\(true\)/);
-  assert.match(src, /if \(\(await AsyncStorage\.getItem\(CONSENT_KEY\)\) === 'yes'\) start\(\)/);
+  assert.match(src, /if \(\(await AsyncStorage\.getItem\(CONSENT_KEY\)\) === 'yes'\) await start\(\)/);
+  assert.match(src, /await import\('react-native-onesignal'\)/);
+  assert.doesNotMatch(src, /^import \{ OneSignal \} from 'react-native-onesignal'/m);
   const layout = read('context/AppEffects.tsx');
   assert.match(layout, /initOneSignal\(\)/);
   const pkg = JSON.parse(read('package.json'));
