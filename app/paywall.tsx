@@ -14,17 +14,44 @@ import { buy, loadPlans, manageSubscription, restore, type Plan } from '../lib/p
 import { ctaText, planLine, renewalDisclosure } from '../lib/introOffer';
 import { APPLE_EULA_URL, FREE_FEATURES, PRIVACY_URL, PRO_FEATURES, TERMS_URL } from '../lib/pro';
 import { usePro } from '../context/ProContext';
+import { trackPaywallDismissed, trackPaywallView, type PaywallPlacement } from '../lib/analytics';
+import { bootAds } from '../lib/ads/boot';
+import { setAdContext } from '../lib/ads/fullscreen';
+import { shouldShowPaywallRetry } from '../lib/paywallRetry';
+
+const PLACEMENTS: Record<string, PaywallPlacement> = {
+  onboarding: 'post_onboarding',
+  daily_open: 'daily_open',
+  key_actions: 'key_actions',
+  pro_feature: 'pro_feature',
+  settings: 'settings',
+};
 
 export default function PaywallScreen() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   // Opened as the last onboarding screen: leaving goes to the app, not back into onboarding.
-  const dismiss = () => (from === 'onboarding' ? router.replace('/(tabs)') : router.back());
+  const placement = PLACEMENTS[from ?? ''] ?? 'unknown';
+  const dismiss = () => {
+    trackPaywallDismissed(placement);
+    if (from === 'onboarding') router.replace('/(tabs)');
+    else if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)');
+  };
   const { isPro, refresh } = usePro();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  // Ads stay off while the paywall is up and for 60s after it closes (see lib/adGate.ts).
+  useEffect(() => {
+    trackPaywallView(placement);
+    setAdContext({ paywallVisible: true });
+    return () => {
+      setAdContext({ paywallVisible: false });
+      void bootAds();
+    };
+  }, [placement]);
 
   const reload = async () => {
     setLoading(true);
@@ -72,17 +99,28 @@ export default function PaywallScreen() {
     }
   };
 
-  const hasTrial = plans.some((p) => p.trialDays && p.trialDays > 0);
-  const canBuy = plans.length > 0 && !busy;
+  // All four plans (weekly, monthly, yearly, lifetime) are always offered.
+  const visiblePlans = plans;
+  const hasTrial = visiblePlans.some((p) => p.trialDays && p.trialDays > 0);
+  const canBuy = visiblePlans.length > 0 && !busy;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} testID="paywall">
-      <Pressable accessibilityRole="button" style={styles.close} onPress={dismiss} testID="close-paywall">
-        <Text style={styles.closeText}>Close</Text>
-      </Pressable>
+      <View style={styles.closeRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            hitSlop={12}
+            style={styles.close}
+            onPress={dismiss}
+            testID="close-paywall"
+          >
+            <Text style={styles.closeText}>✕</Text>
+          </Pressable>
+      </View>
 
       <Text style={styles.title}>Womentum Pro</Text>
-      <Text style={styles.subtitle}>Unlock every training plan</Text>
+      <Text style={styles.subtitle}>{isPro ? 'Change your plan or go Lifetime' : 'Unlock every training plan'}</Text>
 
       {isPro ? <Text style={styles.active}>Pro is already active on this Apple ID.</Text> : null}
 
@@ -95,8 +133,20 @@ export default function PaywallScreen() {
 
       {loading ? <ActivityIndicator color="#FF6B9D" style={{ marginTop: 24 }} /> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
+      {shouldShowPaywallRetry({ loading, error, planCount: visiblePlans.length }) ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Retry"
+          onPress={() => { void reload(); }}
+          disabled={busy}
+          style={styles.retry}
+          testID="retry-plans"
+        >
+          <Text style={styles.retryText}>Retry</Text>
+        </Pressable>
+      ) : null}
 
-      {plans.map((plan) => (
+      {visiblePlans.map((plan) => (
         <Pressable accessibilityRole="button"
           key={plan.id}
           style={[styles.offer, plan.kind === 'yearly' && styles.offerYear]}
@@ -120,7 +170,7 @@ export default function PaywallScreen() {
         <Text style={styles.restore}>Restore purchases</Text>
       </Pressable>
 
-      <Text style={styles.footer}>{renewalDisclosure(hasTrial)}</Text>
+      <Text style={styles.footer}>{renewalDisclosure(hasTrial, 'Apple ID', visiblePlans.some((p) => p.kind === 'lifetime'))}</Text>
       <View style={styles.links}>
         <Text accessibilityRole="link" style={styles.link} onPress={() => Linking.openURL(TERMS_URL)}>Terms</Text>
         <Text style={styles.sep}> · </Text>
@@ -135,13 +185,24 @@ export default function PaywallScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFF5F8' },
   content: { padding: 20, paddingTop: 60, paddingBottom: 40 },
-  close: { alignSelf: 'flex-end', padding: 8 },
-  closeText: { fontSize: 16, color: '#FF6B9D', fontWeight: '600' },
+  closeRow: { height: 32, alignItems: 'flex-end' },
+  close: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.06)', alignItems: 'center', justifyContent: 'center' },
+  closeText: { fontSize: 14, color: '#888', fontWeight: '600' },
   title: { fontSize: 32, fontWeight: '700', textAlign: 'center', marginTop: 8, color: '#1A1A1A' },
   subtitle: { textAlign: 'center', color: '#666', marginTop: 8, marginBottom: 16 },
   active: { textAlign: 'center', color: '#FF6B9D', marginBottom: 12 },
   benefit: { fontSize: 15, marginVertical: 4, color: '#1A1A1A' },
   error: { color: '#b91c1c', marginTop: 16, textAlign: 'center' },
+  retry: {
+    minHeight: 44,
+    marginTop: 16,
+    borderRadius: 12,
+    backgroundColor: '#FF6B9D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  retryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   offer: { backgroundColor: '#fff', borderRadius: 16, padding: 16, marginTop: 12, alignItems: 'center' },
   offerYear: { borderWidth: 2, borderColor: '#FF6B9D' },
   offerLabel: { color: '#666', fontWeight: '600' },

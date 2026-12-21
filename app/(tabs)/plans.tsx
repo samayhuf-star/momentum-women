@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { exercises, visiblePlans as plans } from '../../data/exercises';
-import { usePro } from '../../context/ProContext';
+import { useProAccess } from '../../lib/useProAccess';
 import { formatSessionLength, planEquipment, planLevel } from '../../lib/sessionMeta';
 import { color, hit, space, type } from '../../lib/theme';
 
@@ -11,13 +11,10 @@ const TAB_EDGES = ['top', 'left', 'right'] as const;
 
 export default function PlansScreen() {
   const router = useRouter();
-  const { isPro } = usePro();
+  const { hasAccess, gate } = useProAccess();
 
   const openPlan = (plan: (typeof plans)[number]) => {
-    if (plan.isPro && !isPro) {
-      router.push('/paywall');
-      return;
-    }
+    if (plan.isPro && !gate(router)) return;
     router.push({
       pathname: '/workout/[id]',
       params: { id: plan.exerciseIds[0], ids: plan.exerciseIds.join(',') },
@@ -30,7 +27,7 @@ export default function PlansScreen() {
         <Text style={styles.title} accessibilityRole="header">Plans</Text>
         <Text style={styles.subtitle}>One session each, built from the exercise library</Text>
         {plans.map((plan) => {
-          const locked = plan.isPro && !isPro;
+          const locked = plan.isPro && !hasAccess;
           const moves = plan.exerciseIds
             .map((id) => exercises.find((item) => item.id === id))
             .filter((item): item is NonNullable<typeof item> => Boolean(item));
