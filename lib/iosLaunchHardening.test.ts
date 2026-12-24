@@ -79,10 +79,10 @@ test('launch hardening replaces an unguarded RNFB FirebaseApp.configure()', () =
 test('Podfile static flags cover Firebase and AdMob when ads are linked', () => {
   const plugin = require('../plugins/withIosLaunchHardening.js');
   const podfile = plugin.ensurePodfileStaticFlags('target \'Womentum\' do\nend\n', { admobEnabled: true });
-  assert.match(podfile, /\$RNFirebaseAsStaticFramework = true/);
+  assert.doesNotMatch(podfile, /RNFirebaseAsStaticFramework/);
   assert.match(podfile, /\$RNGoogleMobileAdsAsStaticFramework = true/);
   const noAds = plugin.ensurePodfileStaticFlags('target \'Womentum\' do\nend\n', { admobEnabled: false });
-  assert.match(noAds, /\$RNFirebaseAsStaticFramework = true/);
+  assert.doesNotMatch(noAds, /RNFirebaseAsStaticFramework/);
   assert.doesNotMatch(noAds, /RNGoogleMobileAdsAsStaticFramework/);
 });
 

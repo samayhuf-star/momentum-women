@@ -87,7 +87,10 @@ function hardenAppDelegate(contents) {
 
 function ensurePodfileStaticFlags(contents, { admobEnabled }) {
   let next = contents;
-  const flags = ['$RNFirebaseAsStaticFramework = true'];
+  // RNFirebase 27 resolves Firebase via SPM, which requires dynamic frameworks.
+  // Forcing RNFB pods static ($RNFirebaseAsStaticFramework = true) left
+  // _APMAnalyticsConfiguration undefined at link time, so it is no longer set.
+  const flags = [];
   if (admobEnabled) flags.push('$RNGoogleMobileAdsAsStaticFramework = true');
   for (const flag of flags) {
     if (!next.includes(flag)) {
