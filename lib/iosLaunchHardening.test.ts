@@ -44,11 +44,11 @@ test('installed RNFB packages are app, analytics, and remote-config only', () =>
   assert.equal(pkg.dependencies['@react-native-firebase/crashlytics'], undefined);
 });
 
-test('app.json restores static frameworks and forceStaticLinking for installed RNFB pods', () => {
+test('app.json uses dynamic frameworks, required by RNFirebase 27 SPM (static fails pod install)', () => {
   const app = JSON.parse(read('app.json'));
   const props = app.expo.plugins.find((entry: unknown) => Array.isArray(entry) && entry[0] === 'expo-build-properties');
-  assert.equal(props[1].ios.useFrameworks, 'static');
-  assert.deepEqual(props[1].ios.forceStaticLinking, ['RNFBApp', 'RNFBAnalytics', 'RNFBRemoteConfig']);
+  assert.equal(props[1].ios.useFrameworks, 'dynamic');
+  assert.equal(props[1].ios.forceStaticLinking, undefined);
   assert.equal(JSON.stringify(app).includes('RNFBCrashlytics'), false);
 });
 
