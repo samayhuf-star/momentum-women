@@ -172,7 +172,7 @@ export default function PaywallScreen() {
 
       <Text style={styles.footer}>{renewalDisclosure(hasTrial, 'Apple ID', visiblePlans.some((p) => p.kind === 'lifetime'))}</Text>
       <View style={styles.links}>
-        <Text accessibilityRole="link" style={styles.link} onPress={() => Linking.openURL(TERMS_URL)}>Terms</Text>
+        <Text accessibilityRole="link" style={styles.link} onPress={() => Linking.openURL(TERMS_URL)}>Terms of Use</Text>
         <Text style={styles.sep}> · </Text>
         <Text accessibilityRole="link" style={styles.link} onPress={() => Linking.openURL(PRIVACY_URL)}>Privacy</Text>
         <Text style={styles.sep}> · </Text>

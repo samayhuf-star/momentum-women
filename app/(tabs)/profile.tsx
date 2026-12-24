@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Switch, Alert } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Switch, Alert, ScrollView, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { usePro } from '../../context/ProContext';
 import { useRouter } from 'expo-router';
 import { manageSubscription, restore } from '../../lib/purchases';
 import { remindersEnabled, setRemindersEnabled } from '../../lib/notifications';
+import { APPLE_EULA_URL, PRIVACY_URL, TERMS_URL } from '../../lib/pro';
 
 const TAB_EDGES = ['top', 'left', 'right'] as const;
 
@@ -35,7 +36,8 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={TAB_EDGES}>
+    <SafeAreaView style={styles.safe} edges={TAB_EDGES}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Profile</Text>
 
       <View style={styles.card}>
@@ -76,15 +78,27 @@ export default function ProfileScreen() {
         <Text style={styles.creditsText}>About and Credits</Text>
       </Pressable>
 
+      {/* Guideline 3.1.2: Terms of Use (EULA) and Privacy Policy reachable from Settings/Profile. */}
+      <View style={styles.legalLinks} testID="profile-legal-links">
+        <Text accessibilityRole="link" style={styles.legalLink} onPress={() => Linking.openURL(TERMS_URL)}>Terms of Use</Text>
+        <Text style={styles.legalSep}> · </Text>
+        <Text accessibilityRole="link" style={styles.legalLink} onPress={() => Linking.openURL(APPLE_EULA_URL)}>Apple EULA</Text>
+        <Text style={styles.legalSep}> · </Text>
+        <Text accessibilityRole="link" style={styles.legalLink} onPress={() => Linking.openURL(PRIVACY_URL)}>Privacy Policy</Text>
+      </View>
+
       <Pressable accessibilityRole="button" style={styles.logoutButton} onPress={handleLogout}>
         <Text style={styles.logoutText}>Log Out</Text>
       </Pressable>
+    </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF5F8', padding: 24, paddingTop: 16 },
+  safe: { flex: 1, backgroundColor: '#FFF5F8' },
+  container: { flex: 1, backgroundColor: '#FFF5F8' },
+  content: { padding: 24, paddingTop: 16, paddingBottom: 32 },
   title: { fontSize: 28, fontWeight: '700', marginBottom: 24 },
   card: { backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 24 },
   name: { fontSize: 22, fontWeight: '700', color: '#1A1A1A' },
@@ -99,4 +113,7 @@ const styles = StyleSheet.create({
   creditsText: { color: '#1A1A1A', fontWeight: '700', fontSize: 16 },
   logoutButton: { backgroundColor: '#fff', borderRadius: 12, paddingVertical: 16, alignItems: 'center', borderWidth: 1, borderColor: '#FF6B9D' },
   logoutText: { color: '#FF6B9D', fontWeight: '700', fontSize: 16 },
+  legalLinks: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 20 },
+  legalLink: { color: '#C43B6E', fontSize: 14, fontWeight: '600', paddingVertical: 8 },
+  legalSep: { color: '#888', fontSize: 14, paddingVertical: 8 },
 });

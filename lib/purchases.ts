@@ -121,7 +121,8 @@ export async function loadPlans(): Promise<PlansLoad> {
       const p = byId.get(def.id);
       if (!p) continue;
       let trialDays: number | null = null;
-      if (def.kind === 'yearly') {
+      // Trial wording follows the store for every subscription (weekly / monthly / yearly), never lifetime.
+      if (def.type === 'subs') {
         trialDays = freeTrialDays(p as ProductLike);
         if (trialDays) {
           try {
