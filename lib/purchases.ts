@@ -121,8 +121,9 @@ export async function loadPlans(): Promise<PlansLoad> {
       const p = byId.get(def.id);
       if (!p) continue;
       let trialDays: number | null = null;
-      // Trial wording follows the store for every subscription (weekly / monthly / yearly), never lifetime.
-      if (def.type === 'subs') {
+      // 7-day free trial is Annual (yearly) ONLY. Weekly, monthly and lifetime never show trial wording,
+      // even if the store were to report an introductory offer on them.
+      if (def.kind === 'yearly') {
         trialDays = freeTrialDays(p as ProductLike);
         if (trialDays) {
           try {

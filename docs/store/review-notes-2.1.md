@@ -35,11 +35,12 @@ The paywall has **Close**. Offers load from StoreKit. **Restore purchases** is u
 
 Sold only through Apple In-App Purchase (StoreKit 2). US prices:
 
-- `com.samayvashsht.momentumwomen.monthly` — $2.99 per month, 7-day free trial for an eligible new subscriber. Display name: Momentum Women Monthly.
-- `com.samayvashsht.momentumwomen.yearly` — $19.99 per year, 7-day free trial for an eligible new subscriber. Display name: Momentum Women Yearly.
+- `com.samayvashsht.momentumwomen.weekly` — $2.99 per week, no trial. Display name: Momentum Women Weekly.
+- `com.samayvashsht.momentumwomen.monthly` — $5.99 per month, no trial. Display name: Momentum Women Monthly.
+- `com.samayvashsht.momentumwomen.yearly` — $29.99 per year, 7-day free trial for an eligible new subscriber (Annual only). Display name: Momentum Women Yearly.
 - `com.samayvashsht.momentumwomen.lifetime` — $39.99 one-time, no trial. Display name: Momentum Women Lifetime.
 
-After a trial, the subscription starts unless it is cancelled at least 24 hours before the trial ends. Lifetime does not renew. The price on screen is the storefront price. When the store reports a trial, the subscription line includes the trial. Lifetime never shows a trial.
+After a trial, the subscription starts unless it is cancelled at least 24 hours before the trial ends. Lifetime does not renew. The price on screen is the storefront price. The 7-day free trial is on the Annual plan only; when the store reports an eligible trial on Annual, the Annual line includes the trial. Weekly and monthly never show a trial. Lifetime never shows a trial.
 
 Pro unlocks the Full Body and Upper Body plans.
 

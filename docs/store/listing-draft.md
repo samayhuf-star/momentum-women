@@ -35,8 +35,9 @@ The beginner plan, the workout player, the library, and progress are free. Momen
 
 Download is free. Momentum Pro is optional:
 
-- $2.99 per month, with a 7-day free trial
-- $19.99 per year, with a 7-day free trial
+- $2.99 per week, no trial
+- $5.99 per month, no trial
+- $29.99 per year, with a 7-day free trial (Annual only)
 - $39.99 for lifetime access, a one-time purchase with no trial
 
 Prices in the app are the App Store price for your storefront. Cancel a subscription at least 24 hours before the trial or the period ends if you do not want it to renew. Manage or cancel in your Apple ID settings.
@@ -68,15 +69,16 @@ First release. Today view, guided workouts with a timer or reps, on-device progr
 
 ## Pricing
 
-Free download. Then $2.99 a month or $19.99 a year, each with a 7-day free trial, or $39.99 lifetime with no trial.
+Free download. Then $2.99 a week or $5.99 a month (no trial), $29.99 a year with a 7-day free trial (Annual only), or $39.99 lifetime with no trial.
 
 | Product | ID | StoreKit file |
 | --- | --- | --- |
-| Monthly | `com.samayvashsht.momentumwomen.monthly` | $2.99, P1M, free intro P1W |
-| Yearly | `com.samayvashsht.momentumwomen.yearly` | $19.99, P1Y, free intro P1W |
+| Weekly | `com.samayvashsht.momentumwomen.weekly` | $2.99, P1W, no intro |
+| Monthly | `com.samayvashsht.momentumwomen.monthly` | $5.99, P1M, no intro |
+| Yearly | `com.samayvashsht.momentumwomen.yearly` | $29.99, P1Y, free intro P1W |
 | Lifetime | `com.samayvashsht.momentumwomen.lifetime` | $39.99 non-consumable, no intro |
 
-The paywall shows the store price. It does not hardcode the dollar amount. Trial wording is added only when the store reports a trial. Lifetime never shows a trial.
+The paywall shows the store price. It does not hardcode the dollar amount. Trial wording is added only on Annual, and only when the store reports a trial. Lifetime never shows a trial.
 
 ## Screenshots
 

@@ -1,3 +1,5 @@
+> Superseded pricing note (25 Dec 2026): current App Store Connect plans for Womentum are weekly $2.99 (no trial), monthly $5.99 (no trial), Annual/yearly $29.99 with a 7-day free trial (Annual ONLY), and lifetime $39.99 one-time (no trial). Any older prices or trial statements below are historical.
+
 # Momentum apps — state and plan to App Review
 
 - Date: 14 Nov 2026, 10:30 AM Asia/Dhaka

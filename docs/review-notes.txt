@@ -18,10 +18,11 @@ Paid features (Momentum Pro) open only when a Pro control is tapped. The paywall
 • Restore purchases is on the paywall.
 
 Products sold through Apple In-App Purchase (StoreKit 2), US prices:
-• com.samayvashsht.momentumwomen.monthly — $2.99/month, 7-day free trial for new subscribers
-• com.samayvashsht.momentumwomen.yearly — $19.99/year, 7-day free trial for new subscribers
+• com.samayvashsht.momentumwomen.weekly — $2.99/week, no trial
+• com.samayvashsht.momentumwomen.monthly — $5.99/month, no trial
+• com.samayvashsht.momentumwomen.yearly — $29.99/year, 7-day free trial for eligible new subscribers (Annual only)
 • com.samayvashsht.momentumwomen.lifetime — $39.99 one-time non-consumable, no trial
-After a trial, the subscription starts unless cancelled at least 24 hours before the trial ends. Lifetime does not renew. In-app prices are the App Store's localised prices. When the store reports a trial, the paywall shows "7 days free, then <price>, cancel anytime".
+After a trial, the subscription starts unless cancelled at least 24 hours before the trial ends. Lifetime does not renew. In-app prices are the App Store's localised prices. The 7-day free trial is on the Annual plan only. When the store reports an eligible trial on Annual, the paywall shows "7 days free, then <price>/year, cancel anytime". Weekly and monthly never show a trial.
 
 3. External services
 Payments use Apple In-App Purchase (StoreKit 2 via expo-iap). There is no other payment processor and no account service of ours. Workout history is stored on the device (AsyncStorage) and is not uploaded to a server of ours. Privacy and Terms links open in the system browser. There are no analytics or tracking SDKs, and the app does not read or write Apple Health in this version.

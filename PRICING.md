@@ -1,15 +1,12 @@
 # Pricing (locked)
 
-Free download.
+Free download. The 7-day free trial is on the Annual (yearly) plan ONLY.
 
-| Plan | Price | Notes |
-|------|-------|-------|
-| Weekly | $2.99 | 7-day free trial for eligible new subscribers |
-| Monthly | $5.99 | 7-day free trial for eligible new subscribers |
-| Yearly | $29.99 | 7-day free trial for eligible new subscribers |
-| Lifetime | $39.99 | One-time, no trial |
+| Plan | Product ID | Price | Period | Trial |
+|------|------------|-------|--------|-------|
+| Weekly | `com.samayvashsht.momentumwomen.weekly` | $2.99 | 1 week | No trial |
+| Monthly | `com.samayvashsht.momentumwomen.monthly` | $5.99 | 1 month | No trial |
+| Annual | `com.samayvashsht.momentumwomen.yearly` | $29.99 | 1 year | 7-day free trial for eligible new subscribers |
+| Lifetime | `com.samayvashsht.momentumwomen.lifetime` | $39.99 | One-time non-consumable | No trial |
 
-Product IDs:
-- `com.samayvashsht.momentumwomen.monthly`
-- `com.samayvashsht.momentumwomen.yearly`
-- `com.samayvashsht.momentumwomen.lifetime`
+These match App Store Connect (checked live 25 Dec 2026). Prices shown in the app come from the store.

@@ -1,3 +1,5 @@
+> Superseded pricing note (25 Dec 2026): current App Store Connect plans for Womentum are weekly $2.99 (no trial), monthly $5.99 (no trial), Annual/yearly $29.99 with a 7-day free trial (Annual ONLY), and lifetime $39.99 one-time (no trial). Any older prices or trial statements below are historical.
+
 DRAFT — do not paste into App Review until the feature-branch binary is the one described here: expo-iap paywall live, third-party GIFs removed, HealthKit removed, Today/Plans placeholders gone, no "sign in later" promise, no cycle-diagnosis copy. Update if any of that changes.
 
 1. Purpose and target audience

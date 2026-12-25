@@ -63,11 +63,7 @@
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "MW0103",
-          "introductoryOffer": {
-            "internalID": "MW0113",
-            "paymentMode": "free",
-            "subscriptionPeriod": "P1W"
-          },
+          "introductoryOffer": null,
           "localizations": [
             {
               "description": "Momentum Pro monthly",
@@ -78,6 +74,28 @@
           "productID": "com.samayvashsht.momentumwomen.monthly",
           "recurringSubscriptionPeriod": "P1M",
           "referenceName": "Momentum Women Monthly",
+          "subscriptionGroupID": "MW0101",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2.99",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "MW0105",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Momentum Pro weekly",
+              "displayName": "Momentum Women Weekly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.samayvashsht.momentumwomen.weekly",
+          "recurringSubscriptionPeriod": "P1W",
+          "referenceName": "Momentum Women Weekly",
           "subscriptionGroupID": "MW0101",
           "type": "RecurringSubscription",
           "winbackOffers": []
