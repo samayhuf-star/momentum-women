@@ -100,12 +100,24 @@ test('config never bakes a Google test AdMob App ID', () => {
   assert.match(read('admob.config.js'), /EXPO_PUBLIC_ADMOB_IOS_APP_ID/);
 });
 
-test('dynamic config omits the AdMob plugin until a production App ID is set', () => {
+test('dynamic config wires the production iOS AdMob App ID and all 5 ad units', () => {
   const appConfig = require('../app.config.js');
+  const admob = require('../admob.config.js');
   const base = JSON.parse(read('app.json')).expo;
   const resolved = appConfig({ config: base });
   const names = resolved.plugins.map((entry: unknown) => (Array.isArray(entry) ? entry[0] : entry));
-  assert.equal(names.includes('react-native-google-mobile-ads'), false);
+  assert.equal(names.includes('react-native-google-mobile-ads'), true);
+  const adsPlugin = resolved.plugins.find(
+    (entry: unknown) => Array.isArray(entry) && entry[0] === 'react-native-google-mobile-ads',
+  ) as [string, { iosAppId: string; skAdNetworkItems: string[]; userTrackingUsageDescription: string }];
+  assert.equal(adsPlugin[1].iosAppId, 'ca-app-pub-1744216572388334~3360991937');
+  assert.ok(adsPlugin[1].skAdNetworkItems.length > 0);
+  assert.ok(adsPlugin[1].userTrackingUsageDescription.length > 0);
+  assert.equal(admob.iosBannerUnitId, 'ca-app-pub-1744216572388334/4075307803');
+  assert.equal(admob.iosInterstitialUnitId, 'ca-app-pub-1744216572388334/9908062294');
+  assert.equal(admob.iosRewardedUnitId, 'ca-app-pub-1744216572388334/9796381653');
+  assert.equal(admob.iosNativeUnitId, 'ca-app-pub-1744216572388334/8421746925');
+  assert.equal(admob.iosAppOpenUnitId, 'ca-app-pub-1744216572388334/2140932116');
   assert.equal(names.includes('expo-tracking-transparency'), true);
   assert.equal(names[names.length - 1], './plugins/withIosLaunchHardening');
 });

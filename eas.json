@@ -25,7 +25,8 @@
       },
       "environment": "production",
       "env": {
-        "EXPO_PUBLIC_ONESIGNAL_APP_ID": "0fb21ec1-ad29-4729-a7e7-497250ef2aef"
+        "EXPO_PUBLIC_ONESIGNAL_APP_ID": "0fb21ec1-ad29-4729-a7e7-497250ef2aef",
+        "EXPO_PUBLIC_ADMOB_IOS_APP_ID": "ca-app-pub-1744216572388334~3360991937"
       }
     }
   },

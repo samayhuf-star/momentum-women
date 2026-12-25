@@ -5,20 +5,26 @@
  *
  * Ads stay off unless Firebase Remote Config ads_enabled=true. Production
  * Info.plist must never contain a Google test App ID (publisher
- * 3940256099942544). Native AdMob is included only when a real App ID is
- * supplied at build time:
+ * 3940256099942544).
  *
- *   EXPO_PUBLIC_ADMOB_IOS_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
- *   EXPO_PUBLIC_ADMOB_ANDROID_APP_ID=ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY
+ * iOS production IDs (Womentum iOS app in AdMob) are the defaults below, so
+ * every production build ships the real App ID and ad units. They can be
+ * overridden at build time with EXPO_PUBLIC_ADMOB_IOS_APP_ID; a missing,
+ * malformed or Google test override falls back to the production default.
+ * Android has no production IDs yet and stays off unless
+ * EXPO_PUBLIC_ADMOB_ANDROID_APP_ID is supplied.
  *
- * Unit IDs stay empty here and are overridden via Remote Config
- * (see lib/ads/remoteConfig.ts) after a real AdMob app exists.
+ * Unit IDs here are the code defaults; Firebase Remote Config
+ * (see lib/ads/remoteConfig.ts) can override them.
  *
  * https://developers.google.com/admob/ios/test-ads
  */
 
 const GOOGLE_TEST_PUBLISHER = '3940256099942544';
 const APP_ID_RE = /^ca-app-pub-\d{16}~\d{10}$/;
+
+/** Womentum iOS production AdMob App ID (pub-1744216572388334). */
+const IOS_PRODUCTION_APP_ID = 'ca-app-pub-1744216572388334~3360991937';
 
 function isGoogleTestAdMobId(id) {
   return typeof id === 'string' && id.includes(GOOGLE_TEST_PUBLISHER);
@@ -35,14 +41,15 @@ function resolveAdMobAppId(value) {
 const ADMOB = {
   publisherId: 'pub-1744216572388334',
 
-  iosAppId: resolveAdMobAppId(process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID),
+  iosAppId:
+    resolveAdMobAppId(process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID) || IOS_PRODUCTION_APP_ID,
   androidAppId: resolveAdMobAppId(process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID),
 
-  iosBannerUnitId: '',
-  iosInterstitialUnitId: '',
-  iosRewardedUnitId: '',
-  iosNativeUnitId: '',
-  iosAppOpenUnitId: '',
+  iosBannerUnitId: 'ca-app-pub-1744216572388334/4075307803',
+  iosInterstitialUnitId: 'ca-app-pub-1744216572388334/9908062294',
+  iosRewardedUnitId: 'ca-app-pub-1744216572388334/9796381653',
+  iosNativeUnitId: 'ca-app-pub-1744216572388334/8421746925',
+  iosAppOpenUnitId: 'ca-app-pub-1744216572388334/2140932116',
 
   androidBannerUnitId: '',
   androidInterstitialUnitId: '',
