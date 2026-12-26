@@ -8,14 +8,20 @@ import {
   Linking,
   ScrollView,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { buy, loadPlans, manageSubscription, restore, type Plan } from '../lib/purchases';
 import { ctaText, planLine, renewalDisclosure } from '../lib/introOffer';
 import { APPLE_EULA_URL, FREE_FEATURES, PRIVACY_URL, PRO_FEATURES, TERMS_URL } from '../lib/pro';
 import { usePro } from '../context/ProContext';
 
 export default function PaywallScreen() {
+  if (Platform.OS === 'android') return <Redirect href="/(tabs)" />;
+  return <Paywall />;
+}
+
+function Paywall() {
   const router = useRouter();
   const { from } = useLocalSearchParams<{ from?: string }>();
   // Opened as the last onboarding screen: leaving goes to the app, not back into onboarding.

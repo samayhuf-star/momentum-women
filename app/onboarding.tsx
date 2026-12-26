@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
+import { Platform, View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -92,6 +92,10 @@ export default function OnboardingScreen() {
       ]);
     } catch {}
     if (!user) await loginAsGuest();
+    if (Platform.OS === 'android') {
+      router.replace('/(tabs)'); // Android is free with ads: no onboarding paywall
+      return;
+    }
     router.replace({ pathname: '/paywall', params: { from: 'onboarding' } });
   };
 

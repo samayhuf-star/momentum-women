@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { Platform, View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -41,16 +41,18 @@ export default function TodayScreen() {
             <Text style={styles.greeting}>{profile.name ? `Welcome back, ${profile.name}` : 'Welcome back'}</Text>
             <Text style={styles.title} accessibilityRole="header">Today</Text>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={isPro ? 'Womentum Pro is active' : 'Womentum Pro'}
-            style={styles.proPill}
-            onPress={() => router.push('/paywall')}
-            testID="open-paywall"
-          >
-            <Ionicons name={isPro ? 'checkmark-circle' : 'lock-closed'} size={16} color={color.pinkDeep} />
-            <Text style={styles.proText}>{isPro ? 'Pro on' : 'Pro'}</Text>
-          </Pressable>
+          {Platform.OS !== 'android' && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isPro ? 'Womentum Pro is active' : 'Womentum Pro'}
+              style={styles.proPill}
+              onPress={() => router.push('/paywall')}
+              testID="open-paywall"
+            >
+              <Ionicons name={isPro ? 'checkmark-circle' : 'lock-closed'} size={16} color={color.pinkDeep} />
+              <Text style={styles.proText}>{isPro ? 'Pro on' : 'Pro'}</Text>
+            </Pressable>
+          )}
         </View>
 
         <View style={styles.hero}>

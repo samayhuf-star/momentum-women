@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { Platform, View, Text, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { usePro } from '../../context/ProContext';
@@ -27,15 +27,19 @@ export default function ProfileScreen() {
         <Text style={styles.email}>Progress is saved on this device. There is no account sign-in.</Text>
       </View>
 
-      <Pressable accessibilityRole="button" style={styles.proButton} onPress={() => router.push('/paywall')} testID="open-paywall">
-        <Text style={styles.proText}>{isPro ? 'Womentum Pro is active' : 'Unlock Womentum Pro'}</Text>
-      </Pressable>
-
-      {isPro ? (
-        <Pressable accessibilityRole="button" style={styles.manageButton} onPress={manageSubscription} testID="manage-subscription">
-          <Text style={styles.manageText}>Manage Subscription</Text>
+      {Platform.OS !== 'android' && (
+        <>
+        <Pressable accessibilityRole="button" style={styles.proButton} onPress={() => router.push('/paywall')} testID="open-paywall">
+          <Text style={styles.proText}>{isPro ? 'Womentum Pro is active' : 'Unlock Womentum Pro'}</Text>
         </Pressable>
-      ) : null}
+
+        {isPro ? (
+          <Pressable accessibilityRole="button" style={styles.manageButton} onPress={manageSubscription} testID="manage-subscription">
+            <Text style={styles.manageText}>Manage Subscription</Text>
+          </Pressable>
+        ) : null}
+        </>
+      )}
 
       <Pressable accessibilityRole="button" style={styles.creditsButton} onPress={() => router.push('/credits')} testID="open-credits">
         <Text style={styles.creditsText}>About and Credits</Text>
